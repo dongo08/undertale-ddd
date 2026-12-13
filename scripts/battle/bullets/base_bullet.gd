@@ -18,14 +18,14 @@ var manager: BaseEnemyTurnManager
 func _physics_process(delta: float) -> void:
 	lifetime-=delta
 	if lifetime<0:
-		queue_free()
+		clear()
 	if autofree:
 		var texture:Sprite2D
 		for i in get_children():
 			if i is Sprite2D:
 				texture=i
 				break
-		if !(Rect2(position+texture.get_rect().position,texture.get_rect().size)).intersects(get_tree().root.get_visible_rect()):
+		if texture and !(Rect2(position+texture.get_rect().position,texture.get_rect().size)).intersects(manager.get_visible_rect()):
 			clear()
 
 func disable_collision():
@@ -44,4 +44,6 @@ func destroy_animate():
 	
 	
 func clear():
+	if manager:
+		manager.bullets.erase(self)
 	queue_free()

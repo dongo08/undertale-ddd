@@ -52,13 +52,13 @@ func _display_next_dialog():
 func _physics_process(_delta: float) -> void:
 	# 输入统一从 BattleInput 按物理帧读（回放时也是从这里读，所以可复现）
 	if BattleInput.pressed(&"skip"):
-		if _running:
+		if _running and dialog_list[dialog_index-1].can_skip:
 			skip()
 		else:
 			_display_next_dialog()
 	if BattleInput.just_pressed(&"accept"):
 		_display_next_dialog()
-	if BattleInput.just_pressed(&"cancel"):
+	if BattleInput.just_pressed(&"cancel") and dialog_list[dialog_index-1].can_skip:
 		skip()
 
 func _parse(raw: String) -> Dictionary:

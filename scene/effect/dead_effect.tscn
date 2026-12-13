@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://btpa8jhqrnqm3" path="res://assets/sprites/levels/level1/Ring.png" id="1_5pvhu"]
 [ext_resource type="Texture2D" uid="uid://b0ogks3o0ncno" path="res://assets/sprites/UI/battle_screen/bullet/ball16.png" id="3_sl626"]
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_e71sh"]
+blend_mode = 1
+
 [sub_resource type="Curve" id="Curve_arba8"]
 _data = [Vector2(0, 1), 0.0, -2.014251, 0, 0, Vector2(0.02341137, 0.8015872), -2.8129578, -2.8129578, 0, 0, Vector2(1, 0), -0.105888315, 0.0, 0, 0]
 point_count = 3
@@ -12,11 +15,11 @@ point_count = 3
 curve = SubResource("Curve_arba8")
 
 [sub_resource type="Curve" id="Curve_yex4w"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.09803915), -1.2528164, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.09821439), -2.1762214, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Curve" id="Curve_ashne"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.08823526), -1.2208469, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.08823526), -2.8349926, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Curve" id="Curve_wt34f"]
@@ -125,15 +128,13 @@ color = Color(1.8247963, 1.8247963, 1.8247963, 1)
 color_initial_ramp = SubResource("GradientTexture1D_8xkks")
 alpha_curve = SubResource("CurveTexture_kwmae")
 
-[sub_resource type="Environment" id="Environment_u0ya7"]
-background_mode = 3
-glow_enabled = true
-
 [node name="DeadEffect" type="Node2D" unique_id=232473156]
+material = SubResource("CanvasItemMaterial_e71sh")
 position = Vector2(292, 213)
 script = ExtResource("1_5bjnb")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=527523493]
+use_parent_material = true
 emitting = false
 amount = 6
 texture = ExtResource("1_5pvhu")
@@ -143,6 +144,7 @@ fixed_fps = 120
 process_material = SubResource("ParticleProcessMaterial_u0ya7")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="." unique_id=1844070970]
+use_parent_material = true
 emitting = false
 amount = 16
 texture = SubResource("GradientTexture2D_u0ya7")
@@ -153,7 +155,5 @@ process_material = SubResource("ParticleProcessMaterial_dtglo")
 
 [node name="Ball16" type="Sprite2D" parent="." unique_id=663409686]
 modulate = Color(18.892157, 18.892157, 18.892157, 1)
+use_parent_material = true
 texture = ExtResource("3_sl626")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1483595509]
-environment = SubResource("Environment_u0ya7")

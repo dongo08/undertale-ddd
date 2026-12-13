@@ -8,14 +8,20 @@ enum Result { UNKNOWN, WIN, DEAD, QUIT }
 
 const REPLAY_DIR := "user://replays"
 const MAGIC := "DDDRPL"
-## 文件格式版本：改存法就 +1，旧档直接拒绝播放
-const FORMAT_VERSION := 1
+## 文件格式版本：改动存法就 +1
+const FORMAT_VERSION := 2
+## 能兼容读取的版本（v1 没有分段表，读成"只有一段"）
+const COMPATIBLE_VERSIONS := [1, 2]
 ## 一帧最多多少步物理模拟（超过就认为引擎在追赶、丢过帧）
 const DROP_TOLERANCE := 0
 ## 一份回放最多多少 tick（1 小时）：坏档读出来的天文数字在这里被挡住
 const MAX_TICKS := 5184000
 ## 头部里的短字符串（场景路径 / 日期 / 引擎版本）最多多少字节
 const MAX_STRING_BYTES := 4096
+## "跳到下一段"时的时间倍速：模拟照常按 tick 走（delta 不变），只是跑得更快
+const SKIP_TIME_SCALE := 30.0
+## 跳过时放宽物理步上限，免得被截断丢帧（丢帧会让回放跑歪）
+const SKIP_MAX_PHYSICS_STEPS := 32
 
 var recording: bool = false
 var playing: bool = false
@@ -30,6 +36,12 @@ var _dropped: bool = false
 var _drop_hits: int = 0
 var _frames_seen: int = 0
 var _last_physics_frames: int = 0
+## 分段表：[{tick, scene}]。跨场景时每换一个场景记一段，观看时可以"跳过本场景"。
+var _segments: Array = []
+## 正在快进到的目标 tick（-1 = 没在快进）
+var _skip_target: int = -1
+var _skip_saved_time_scale: float = 1.0
+var _skip_saved_max_steps: int = 8
 
 
 func _ready() -> void:
@@ -49,6 +61,9 @@ func _process(_delta: float) -> void:
 			_dropped = true
 			#print("!!!")
 	_last_physics_frames = now
+	# 快进到目标 tick 就恢复正常速度
+	if _skip_target >= 0 and BattleInput.progress_ticks() >= _skip_target:
+		_end_skip()
 
 
 ## 录制中按 F5 立刻存一份（F5 不是游戏按键，不会被录进输入里）
@@ -63,14 +78,24 @@ func _input(event: InputEvent) -> void:
 # ── 录制 ──
 
 ## 战斗场景 _ready 里调一次：开始记录这一场
+## 战斗场景 _ready 里调一次：开始记录这一场。
+## 同一个回放里换场景时会再调一次 —— 这时记一个分段，观看时就能"跳过本场景"。
 func begin_battle(scene_path: String = "") -> void:
-	if playing or recording:
-		return                      # 已经开始录了（子类或测试可能先调过一次）
+	if playing:
+		return
 	if scene_path.is_empty():
 		scene_path = _current_scene_path()
+	if recording:
+		var tick := BattleInput.progress_ticks()
+		if not _segments.is_empty() and int(_segments[-1]["tick"]) == tick:
+			return                  # 同一瞬间的重复调用（子类/测试先调过），不算新分段
+		_segments.append({"tick": tick, "scene": scene_path})
+		print("回放分段：第 %d 段从 tick %d 开始（%s）" % [_segments.size(), tick, scene_path.get_file()])
+		return
 	_scene_path = scene_path
 	_difficulty = int(Global.difficulty)
 	_dropped = false
+	_segments = [{"tick": 0, "scene": scene_path}]
 	recording = true
 	BattleInput.begin_record()
 
@@ -95,6 +120,7 @@ func end_battle(result: Result = Result.UNKNOWN, checksum: int = 0) -> String:
 		"checksum": checksum,
 		"date": Time.get_datetime_string_from_system(false, true),
 		"engine": Engine.get_version_info()["string"],
+		"segments": _segments.duplicate(true),
 	}
 	var path := _new_path(result)
 	var err := save_replay(path, header, frames)
@@ -118,6 +144,8 @@ func prepare_playback(path: String) -> bool:
 		return false
 	var header: Dictionary = data["header"]
 	current = header
+	_segments = header.get("segments", [])
+	_end_skip()
 	playing = true
 	recording = false
 	_dropped = false
@@ -137,6 +165,7 @@ func finish_playback(checksum: int) -> bool:
 		return true
 	var expected := int(current.get("checksum", 0))
 	playing = false
+	_end_skip()
 	BattleInput.stop()
 	if expected == 0:
 		return true
@@ -145,6 +174,81 @@ func finish_playback(checksum: int) -> bool:
 		return true
 	push_warning("回放校验失败：期望 %d，实际 %d —— 这份回放跑歪了。" % [expected, checksum])
 	return false
+
+
+# ── 分段 / 跳过当前场景 ──
+
+## 一共几段
+func segment_count() -> int:
+	return _segments.size()
+
+
+## 当前是第几段（0 起）：按"已经播到哪个 tick"算
+func current_segment_index() -> int:
+	var tick := BattleInput.progress_ticks()
+	var index := 0
+	for i in _segments.size():
+		if int(_segments[i]["tick"]) <= tick:
+			index = i
+		else:
+			break
+	return index
+
+
+## 第 index 段的起点 tick
+func segment_tick(index: int) -> int:
+	if index < 0 or index >= _segments.size():
+		return -1
+	return int(_segments[index]["tick"])
+
+
+## 下一段的起点 tick；已经是最后一段就返回回放结尾
+func next_segment_tick() -> int:
+	var index := current_segment_index()
+	if index + 1 >= _segments.size():
+		return int(current.get("ticks", -1))
+	return int(_segments[index + 1]["tick"])
+
+
+## 段名，给观看界面显示（"2/3  level1"）
+func segment_label(index: int) -> String:
+	if index < 0 or index >= _segments.size():
+		return ""
+	var scene := str(_segments[index]["scene"])
+	return "%d/%d  %s" % [index + 1, _segments.size(), scene.get_file().get_basename()]
+
+
+## 跳过当前场景，直接落到下一段开头。
+##
+## 回放是"重放输入"，没有中途存档，所以**不能瞬移** —— 只能把模拟高速跑过去。
+## time_scale 只改速率、不改物理 delta，所以逐 tick 的结果和正常速度下完全一样。
+func skip_to_next_segment() -> bool:
+	if not playing or is_skipping():
+		return false
+	var target := next_segment_tick()
+	if target < 0 or BattleInput.progress_ticks() >= target:
+		return false
+	_skip_target = target
+	_skip_saved_time_scale = Engine.time_scale
+	_skip_saved_max_steps = Engine.max_physics_steps_per_frame
+	Engine.time_scale = SKIP_TIME_SCALE
+	Engine.max_physics_steps_per_frame = SKIP_MAX_PHYSICS_STEPS
+	AudioServer.set_bus_mute(0, true)          # 快进时别放飞机音效
+	return true
+
+
+func is_skipping() -> bool:
+	return _skip_target >= 0
+
+
+## 结束快进，把时间倍速 / 物理步上限 / 静音都还原
+func _end_skip() -> void:
+	if _skip_target < 0:
+		return
+	_skip_target = -1
+	Engine.time_scale = _skip_saved_time_scale
+	Engine.max_physics_steps_per_frame = _skip_saved_max_steps
+	AudioServer.set_bus_mute(0, false)
 
 
 # ── 存档格式 ──
@@ -166,6 +270,13 @@ func save_replay(path: String, header: Dictionary, frames: PackedInt32Array) -> 
 	_write_string(file, str(header.get("date", "")))
 	_write_string(file, str(header.get("engine", "")))
 	file.store_32(int(header.get("checksum", 0)))
+	var segments: Array = header.get("segments", [])
+	if segments.is_empty():
+		segments = [{"tick": 0, "scene": str(header.get("scene", ""))}]
+	file.store_8(mini(segments.size(), 255))
+	for seg in segments:
+		file.store_32(int(seg.get("tick", 0)))
+		_write_string(file, str(seg.get("scene", "")))
 	var bytes := encode_frames(frames)
 	file.store_32(bytes.size())
 	file.store_buffer(bytes)
@@ -238,7 +349,7 @@ func _read_header(file: FileAccess, quiet: bool) -> Dictionary:
 			push_warning("这不是回放文件（或格式太旧）")
 		return {}
 	var version := file.get_32()
-	if version != FORMAT_VERSION:
+	if not COMPATIBLE_VERSIONS.has(version):
 		if not quiet:
 			push_warning("回放格式版本不符（文件 %d，当前 %d），放不了。" % [version, FORMAT_VERSION])
 		return {}
@@ -254,6 +365,15 @@ func _read_header(file: FileAccess, quiet: bool) -> Dictionary:
 		"engine": _read_string(file),
 		"checksum": file.get_32(),
 	}
+	# 分段表（v2 才有；v1 旧档读成"只有一段"）
+	var segments: Array = []
+	if version >= 2:
+		var count := file.get_8()
+		for i in count:
+			segments.append({"tick": file.get_32(), "scene": _read_string(file)})
+	if segments.is_empty():
+		segments = [{"tick": 0, "scene": str(header["scene"])}]
+	header["segments"] = segments
 	if not str(header["scene"]).begins_with("res://"):
 		if not quiet:
 			push_warning("回放头部坏了（场景字段不对）")

@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://dnhoq3b5r56g"]
+
+[ext_resource type="Script" uid="uid://ebe0brh4t4qo" path="res://tools/touhou_bullet_showcase.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="2_y5kwn"]
+[ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="3_4kymx"]
+[ext_resource type="Script" uid="uid://bgsmn2fvofrpt" path="res://scripts/player/player_status.gd" id="4_y1unn"]
+
+[sub_resource type="Resource" id="Resource_lixm7"]
+script = ExtResource("4_y1unn")
+max_hp = 9999999
+hp = 9999999
+metadata/_custom_type_script = "uid://bgsmn2fvofrpt"
+
+[node name="TouhouBulletShowcase" type="Node2D" unique_id=2078485055]
+script = ExtResource("1_script")
+
+[node name="Node2D" type="Node2D" parent="." unique_id=1861895641]
+top_level = true
+z_index = 100
+
+[node name="Soul" parent="." unique_id=172666121 instance=ExtResource("2_y5kwn")]
+player_status = SubResource("Resource_lixm7")
+
+[connection signal="draw" from="Node2D" to="." method="_on_node_2d_draw"]

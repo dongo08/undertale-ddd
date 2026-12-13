@@ -24,8 +24,8 @@ const BUS_SLOW: StringName = &"SlowBGM"
 
 const DEFAULT_VOLUME_DB: float = 0.0
 const DEFAULT_FADE: float = 0.5
-## 淡入/淡出的起点音量（-80 dB 视为静音）
-const MUTE_DB: float = -80.0
+## 淡入/淡出的起点音量（-60 dB 视为静音）
+const MUTE_DB: float = -60.0
 
 var _player: AudioStreamPlayer
 var _volume_db: float = DEFAULT_VOLUME_DB
@@ -129,8 +129,8 @@ func _fade_volume(target: float, duration: float) -> void:
 		_player.volume_db = target
 		return
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(_player, "volume_db", target, duration)\
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_fade_tween.tween_property(_player, "volume_db", target, duration)
+		
 
 func _kill_fade() -> void:
 	if _fade_tween and _fade_tween.is_running():

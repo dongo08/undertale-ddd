@@ -12,11 +12,13 @@ const EXPLODE_EFFECT = preload("uid://djpv4bs5mo5ui")
 const BLOOD_EFFECT = preload("uid://bqrgv5a3m6dys")
 const DEAD_EFFECT = preload("uid://dfroi6v588n3k")
 const GAME_OVER = preload("uid://b8rgd3l78wg6x")
+const PURPLE_LANE_FIELD = preload("res://scripts/battle/purple_lane_field.gd")
 
 const SOUL_BUTTON_OFFSET=Vector2(16,21)
 const SOUL_CHOICE_OFFSET=Vector2(-18,14)
 const BUTTON_CONTAINER_POSITION=Vector2(30,430)
 const BATTLE_FRAME_TEXT_POSITION=Vector2(48.0,308.0)
+const SCREEN_CENTER:=Vector2(320,240)
 
 enum BattleState{
 	ACTION,
@@ -39,8 +41,6 @@ enum Choice{
 		if value!=state:
 			state=value
 			state_changed.emit()
-@export var squeak_player: AudioStreamPlayer
-@export var select_player: AudioStreamPlayer
 @export var battle_data:BattleData
 @export var autostart:bool=false
 @export var fight_button:BattleActionButton
@@ -51,19 +51,23 @@ enum Choice{
 @export var attack_bar: AttackBar
 @export var battle_frame_text:BattleFrameText
 @export var battle_frame_border: BattleFrameBorder
-## 对话导演：谁说话、面板怎么切全在它里面（场景里挂一个 DialogDirector 节点）
-@export var dialog_director: DialogDirector
-@export var bullet_player: AudioStreamPlayer
-@export var enemy_dead_player: AudioStreamPlayer
-@export var snd_heal: AudioStreamPlayer
-@export var button_container: HBoxContainer
-@export var debug_round_input: SpinBox
-@export var player_status: PlayerStatusPanel
-@export var highest_layer: CanvasLayer
 ## 每个敌人的立绘，下标 = 敌人下标（和 dialog_director.panels、battle_data.enemys 对齐）
 @export var enemy_illustrations: Array[EnemyIllustration] = []
 ## 敌人死亡时立绘淡出的时长（0 = 立刻消失）
 @export var enemy_death_fade_duration: float = 0.6
+## 对话导演：谁说话、面板怎么切全在它里面（场景里挂一个 DialogDirector 节点）
+@export var dialog_director: DialogDirector
+@export var button_container: HBoxContainer
+@export var debug_round_input: SpinBox
+@export var player_status: PlayerStatusPanel
+@export var overlay: CanvasLayer
+@export var battle_camera:BattleCamera
+@export_group("Audio")
+@export var squeak_player: AudioStreamPlayer
+@export var select_player: AudioStreamPlayer
+@export var bullet_player: AudioStreamPlayer
+@export var enemy_dead_player: AudioStreamPlayer
+@export var snd_heal: AudioStreamPlayer
 
 ## 主立绘（第一个），Boss 关卡的老代码直接用这个
 var enemy_illustration: EnemyIllustration:
@@ -72,6 +76,7 @@ var enemy_illustration: EnemyIllustration:
 @onready var buttons:Array[BattleActionButton]=[fight_button,act_button,item_button,mercy_button]
 
 var enemy_turn_manager:BaseEnemyTurnManager
+var purple_lane_field = null
 var choice_progress:Choice:
 	set(value):
 		if choice_progress!=value:
@@ -133,6 +138,8 @@ func _ready() -> void:
 		enemy_turn_start()
 		
 func action_start():
+	if is_instance_valid(purple_lane_field):
+		exit_purple_soul()
 	soul.show()
 	battle_frame_text.show_dialog([battle_data.rounds[round_index].battleframe_text])
 	#button_index=0
@@ -608,6 +615,46 @@ func direction_to_soul(from:Vector2):
 func set_battleframe_polygon(polygon:PackedVector2Array=[Vector2(28.0,288.0),Vector2(612.0,288.0),Vector2(612.0,420.0),Vector2(28.0,420.0)]):
 	battle_frame_border.collision.polygon=polygon
 	battle_frame_border.queue_redraw()
+	if is_instance_valid(purple_lane_field):
+		purple_lane_field.set_polygon(polygon)
+
+
+## Enter purple-soul mode in one call: draws the strings and constrains the
+## soul. `offsets` may contain any number of lanes:
+##   [0.0]                         one string
+##   [-15.0, 15.0]                 two strings
+##   [-30.0, 0.0, 30.0]            three strings
+## Use Soul.make_lane_offsets(count, spacing) to generate them.
+## `start_lane = -1` picks the middle lane.
+func enter_purple_soul(center: Vector2, angle_deg: float, offsets: Array[float],
+		min_along: float, max_along: float, start_lane: int = -1) -> Node2D:
+	exit_purple_soul()
+	var lanes: Array[float] = offsets.duplicate()
+	if lanes.is_empty():
+		lanes.append(0.0)
+
+	var field = PURPLE_LANE_FIELD.new()
+	field.setup(center, angle_deg, lanes, battle_frame_border.collision.polygon)
+	# Draw above the frame border, below the bullet manager (z=10) and soul.
+	battle_frame_border.get_parent().add_child(field)
+	field.position = battle_frame_border.position
+	field.rotation = battle_frame_border.rotation
+	field.scale = battle_frame_border.scale
+	purple_lane_field = field
+
+	soul.configure_purple(center, angle_deg, lanes, min_along, max_along, start_lane)
+	return field
+
+
+## Remove the purple strings and return the soul to red.
+func exit_purple_soul() -> void:
+	if is_instance_valid(purple_lane_field):
+		purple_lane_field.queue_free()
+	purple_lane_field = null
+	if soul:
+		soul.type = Soul.Type.RED
+		soul.purple_active = false
+		soul.move_init()
 func set_battleframe_polygon_trans(polygon:PackedVector2Array=[Vector2(28.0,288.0),Vector2(612.0,288.0),Vector2(612.0,420.0),Vector2(28.0,420.0)],duration:float=0.8,trans:Tween.TransitionType=Tween.TransitionType.TRANS_QUAD,ease:Tween.EaseType=Tween.EaseType.EASE_OUT):
 	if polygon_tween and polygon_tween.is_running():
 		polygon_tween.kill()
@@ -643,13 +690,13 @@ func play_bullet_sound(stream: AudioStream, from_offset: float = 0, volume_db: f
 		return
 	playback.play_stream(stream,from_offset,volume_db,pitch_scale)
 
-func create_explode_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE,color:Color=Color.WHITE):
+func create_explode_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE,color:Color=Color.WHITE,layer:CanvasLayer=overlay):
 	var ex=EXPLODE_EFFECT.instantiate() as Node2D
 	ex.scale=explode_scale
 	ex.position=pos
 	ex.modulate=color
-	if highest_layer:
-		highest_layer.add_child(ex)
+	if layer:
+		layer.add_child(ex)
 	else:
 		add_child(ex)
 
@@ -657,8 +704,8 @@ func create_blood_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE):
 	var ex=BLOOD_EFFECT.instantiate() as Node2D
 	ex.scale=explode_scale
 	ex.position=pos
-	if highest_layer:
-		highest_layer.add_child(ex)
+	if overlay:
+		overlay.add_child(ex)
 	else:
 		add_child(ex)
 
@@ -666,6 +713,9 @@ func create_blood_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE):
 func _hide_soul():
 	soul.position=Vector2(10000,10000)
 	soul.hide()
+
+func shake_camera(strength: float = 6.0, seconds: float = 0.4):
+	battle_camera.shake_screen(strength, seconds)
 
 func _debug_add_hp():
 	battle_data.player_status.hp=999
@@ -726,3 +776,14 @@ func finish_replay(result: int) -> bool:
 		return BattleReplay.finish_playback(replay_checksum())
 	BattleReplay.end_battle(result, replay_checksum())
 	return not BattleReplay.last_saved_path.is_empty()
+	
+	
+func get_visible_rect()->Rect2:
+	var screen_rect=get_tree().root.get_visible_rect()
+	var p:Vector2
+	if battle_camera:
+		p=battle_camera.position
+	else:
+		p=SCREEN_CENTER
+	return Rect2(screen_rect.position - (screen_rect.size/2-p),screen_rect.size)
+	

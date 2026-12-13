@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://crb6x0kcty3wy"]
+
+[ext_resource type="Script" uid="uid://eghi7p0ybsvh" path="res://scene/battle/touhou_bullet/touhou_bullet.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://ctb4roum7shd8" path="res://shader/srgb_alpha.gdshader" id="2_wfdlf"]
+[ext_resource type="Texture2D" uid="uid://bvr11s2jmtgw6" path="res://assets/sprites/UI/battle_screen/bullet/bullet3.png" id="3_wfdlf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i3r7u"]
+shader = ExtResource("2_wfdlf")
+shader_parameter/srgb_compensate = true
+shader_parameter/gray_amount = 0.0
+shader_parameter/target_color = Color(1, 1, 1, 1)
+shader_parameter/color_amount = 0.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2rfqp"]
+atlas = ExtResource("3_wfdlf")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 3.0
+
+[node name="TouhouBullet" type="Area2D" unique_id=1168502698]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_script")
+can_destory = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=28016478]
+material = SubResource("ShaderMaterial_i3r7u")
+texture = SubResource("AtlasTexture_2rfqp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=714077125]
+shape = SubResource("CircleShape2D_hit")

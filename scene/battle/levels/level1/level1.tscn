@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" uid="uid://bwaim8orr6o2q" path="res://assets/sprites/levels/level1/Overseer.png" id="35_dobon"]
 [ext_resource type="Texture2D" uid="uid://c2ptcc8lkmdc" path="res://assets/sprites/levels/level1/Overseer 15.png" id="35_vrygm"]
 [ext_resource type="Shader" uid="uid://6bitngsffj2n" path="res://shader/123.gdshader" id="36_7dni1"]
+[ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="39_nuqra"]
 [ext_resource type="Texture2D" uid="uid://btpa8jhqrnqm3" path="res://assets/sprites/levels/level1/Ring.png" id="40_dobon"]
 [ext_resource type="Script" uid="uid://deltq24ei2ai4" path="res://scripts/dialog/expression_dialog.gd" id="41_exprdlg"]
 [ext_resource type="Resource" uid="uid://qkeluwi8lgqh" path="res://resource/portraits/toriel_expressions.tres" id="42_toriexpr"]
@@ -115,6 +116,7 @@ metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
 script = ExtResource("41_exprdlg")
 expression = &"CRY"
 content = "啊哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈"
+can_skip = false
 metadata/_custom_type_script = "uid://deltq24ei2ai4"
 
 [sub_resource type="Curve" id="Curve_wn4hl"]
@@ -238,26 +240,6 @@ color = Color(2.454227, 2.454227, 2.454227, 1)
 color_ramp = SubResource("GradientTexture1D_q4lci")
 alpha_curve = SubResource("CurveTexture_cighb")
 
-[sub_resource type="Curve" id="Curve_syyhe"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0669425, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_7dni1"]
-curve = SubResource("Curve_syyhe")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pj0hq"]
-particle_flag_disable_z = true
-emission_shape = 3
-emission_box_extents = Vector3(320, 1, 1)
-direction = Vector3(0, -1, 0)
-spread = 2.0
-initial_velocity_min = 300.0
-initial_velocity_max = 400.0
-scale_min = 0.099999994
-scale_max = 0.5
-color = Color(1, 1, 1, 0.47058824)
-alpha_curve = SubResource("CurveTexture_7dni1")
-
 [sub_resource type="Curve" id="Curve_nt6hb"]
 _limits = [0.0, 0.5, 0.0, 1.0]
 _data = [Vector2(0, 0.096618384), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.179124, 0.0, 0, 0]
@@ -342,6 +324,33 @@ scale_curve = SubResource("CurveTexture_s0fa0")
 color_ramp = SubResource("GradientTexture1D_dobon")
 alpha_curve = SubResource("CurveTexture_tlf17")
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hkycp"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_syyhe"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0669425, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_7dni1"]
+curve = SubResource("Curve_syyhe")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pj0hq"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(320, 1, 1)
+direction = Vector3(0, -1, 0)
+spread = 2.0
+initial_velocity_min = 300.0
+initial_velocity_max = 400.0
+scale_min = 0.099999994
+scale_max = 0.5
+color = Color(1, 1, 1, 0.47058824)
+alpha_curve = SubResource("CurveTexture_7dni1")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_htemk"]
+shader = ExtResource("36_7dni1")
+shader_parameter/update_prob = 0.15
+
 [sub_resource type="Animation" id="Animation_a5hvd"]
 length = 0.001
 tracks/0/type = "value"
@@ -407,7 +416,7 @@ tracks/4/keys = {
 tracks/5/type = "value"
 tracks/5/imported = false
 tracks/5/enabled = true
-tracks/5/path = NodePath("beginning/ColorRect2:self_modulate")
+tracks/5/path = NodePath("beginning/whitefade:self_modulate")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
@@ -467,7 +476,7 @@ tracks/9/keys = {
 tracks/10/type = "value"
 tracks/10/imported = false
 tracks/10/enabled = true
-tracks/10/path = NodePath("beginning/ColorRect:visible")
+tracks/10/path = NodePath("beginning/blackFade:visible")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
@@ -479,7 +488,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("beginning/ColorRect:self_modulate")
+tracks/11/path = NodePath("beginning/blackFade:self_modulate")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -614,7 +623,7 @@ tracks/5/keys = {
 tracks/6/type = "value"
 tracks/6/imported = false
 tracks/6/enabled = true
-tracks/6/path = NodePath("beginning/ColorRect2:self_modulate")
+tracks/6/path = NodePath("beginning/whitefade:self_modulate")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
@@ -674,7 +683,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = false
-tracks/11/path = NodePath("beginning/ColorRect:visible")
+tracks/11/path = NodePath("beginning/blackFade:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -686,7 +695,7 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("beginning/ColorRect:self_modulate")
+tracks/12/path = NodePath("beginning/blackFade:self_modulate")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
@@ -771,6 +780,20 @@ tracks/18/keys = {
 "method": &"create_explode_effect"
 }]
 }
+tracks/19/type = "method"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("shake_camera")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(6.766667),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [6.0, 0.8],
+"method": &"shake_screen"
+}]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_bvdym"]
 _data = {
@@ -784,11 +807,7 @@ background_canvas_max_layer = 5
 glow_enabled = true
 glow_intensity = 1.4
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_htemk"]
-shader = ExtResource("36_7dni1")
-shader_parameter/update_prob = 0.15
-
-[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("animation_player", "black", "fireball_l", "fireball_r", "overseer", "whole_wing", "whole_wing_particles", "gpu_particles_2d", "gpu_particles_2d_2", "gpu_particles_2d_3", "gpu_particles_2d_4", "beginning", "squeak_player", "select_player", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "bullet_player", "enemy_dead_player", "snd_heal", "button_container", "debug_round_input", "player_status", "highest_layer", "enemy_illustrations")]
+[node name="level1" type="Control" unique_id=55133942 node_paths=PackedStringArray("animation_player", "black", "fireball_l", "fireball_r", "overseer", "whole_wing", "whole_wing_particles", "gpu_particles_2d", "gpu_particles_2d_2", "gpu_particles_2d_3", "gpu_particles_2d_4", "beginning", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "enemy_illustrations", "dialog_director", "button_container", "debug_round_input", "player_status", "overlay", "battle_camera", "squeak_player", "select_player", "bullet_player", "enemy_dead_player", "snd_heal")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -798,7 +817,7 @@ grow_vertical = 2
 theme = ExtResource("1_vrygm")
 script = ExtResource("2_ckflk")
 animation_player = NodePath("AnimationPlayer")
-black = NodePath("FrontLayer/TextureRect")
+black = NodePath("ScreenLayer/GameFadeBlack")
 fireball_l = NodePath("Enemy/FireBallL")
 fireball_r = NodePath("Enemy/FireBallR")
 overseer = NodePath("bg/Overseer15")
@@ -812,8 +831,6 @@ beginning = NodePath("beginning")
 end_dialog = Array[ExtResource("3_1jdih")]([SubResource("Resource_7dni1"), SubResource("Resource_ckflk"), SubResource("Resource_1jdih")])
 end_dialog2 = Array[ExtResource("3_1jdih")]([SubResource("Resource_xnbb1"), SubResource("Resource_3brck"), SubResource("Resource_yqq0k"), SubResource("Resource_2h2ta"), SubResource("Resource_wwbb0"), SubResource("Resource_me6tl")])
 end_dialog3 = Array[ExtResource("3_1jdih")]([SubResource("Resource_vrygm"), SubResource("Resource_dobon"), SubResource("Resource_a5hvd"), SubResource("Resource_tlf17"), SubResource("Resource_bvdym"), SubResource("Resource_nt6hb")])
-squeak_player = NodePath("Audio/SqueakPlayer")
-select_player = NodePath("Audio/SelectPlayer")
 battle_data = ExtResource("3_ckflk")
 fight_button = NodePath("buttons/FightButton")
 act_button = NodePath("buttons/ActButton")
@@ -823,15 +840,18 @@ soul = NodePath("Soul")
 attack_bar = NodePath("BattleFrame/Attack")
 battle_frame_text = NodePath("BattleFrameText")
 battle_frame_border = NodePath("BattleFrame/FrameBorder")
+enemy_illustrations = [NodePath("Enemy/Toriel")]
 dialog_director = NodePath("DialogDirector")
+button_container = NodePath("buttons")
+debug_round_input = NodePath("ScreenLayer/debug/HBoxContainer/SpinBox")
+player_status = NodePath("ScreenLayer/player_status")
+overlay = NodePath("Overlay")
+battle_camera = NodePath("shake_camera")
+squeak_player = NodePath("Audio/SqueakPlayer")
+select_player = NodePath("Audio/SelectPlayer")
 bullet_player = NodePath("Audio/BulletPlayer")
 enemy_dead_player = NodePath("Audio/EnemyDead")
 snd_heal = NodePath("Audio/SndHealC")
-button_container = NodePath("buttons")
-debug_round_input = NodePath("FrontLayer/debug/HBoxContainer/SpinBox")
-player_status = NodePath("FrontLayer/player_status")
-highest_layer = NodePath("HighestLayer")
-enemy_illustrations = [NodePath("Enemy/Toriel")]
 
 [node name="Enemy" type="Node2D" parent="." unique_id=1032742607]
 
@@ -923,12 +943,12 @@ master = NodePath("../..")
 [node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 1.0
-anchor_bottom = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
 offset_left = 30.0
-offset_top = -50.0
+offset_top = 190.0
 offset_right = 610.0
-offset_bottom = -8.0
+offset_bottom = 232.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -1005,11 +1025,16 @@ stream = ExtResource("35_bvdym")
 [node name="beginning" type="CanvasLayer" parent="." unique_id=1676904662]
 layer = 5
 visible = false
+follow_viewport_enabled = true
 
-[node name="ColorRect" type="ColorRect" parent="beginning" unique_id=704054875]
+[node name="blackFade" type="ColorRect" parent="beginning" unique_id=704054875]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 160.0
+offset_bottom = 320.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
@@ -1046,16 +1071,17 @@ one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_14cdr")
 
-[node name="ColorRect2" type="ColorRect" parent="beginning" unique_id=218153065]
+[node name="whitefade" type="ColorRect" parent="beginning" unique_id=218153065]
 self_modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 160.0
+offset_bottom = 320.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="HighestLayer" type="CanvasLayer" parent="." unique_id=755489557]
-layer = 10
 
 [node name="bg" type="CanvasLayer" parent="." unique_id=1758856075]
 layer = -1
@@ -1065,16 +1091,6 @@ follow_viewport_enabled = true
 position = Vector2(320, 150)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("35_vrygm")
-
-[node name="GPUParticles2D4" type="GPUParticles2D" parent="bg" unique_id=1550985693]
-visible = false
-position = Vector2(320, 540)
-scale = Vector2(0.99999994, 0.99999994)
-amount = 60
-texture = ExtResource("8_tlf17")
-lifetime = 2.0
-visibility_rect = Rect2(-100, -400, 200, 400)
-process_material = SubResource("ParticleProcessMaterial_pj0hq")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg" unique_id=81517775]
 position = Vector2(320, 150)
@@ -1105,25 +1121,33 @@ randomness = 0.5
 fixed_fps = 60
 process_material = SubResource("ParticleProcessMaterial_a5hvd")
 
-[node name="FrontLayer" type="CanvasLayer" parent="." unique_id=1579637627]
+[node name="GPUParticles2D4" type="GPUParticles2D" parent="bg" unique_id=1550985693]
+visible = false
+material = SubResource("CanvasItemMaterial_hkycp")
+position = Vector2(320, 540)
+scale = Vector2(0.99999994, 0.99999994)
+amount = 60
+texture = ExtResource("8_tlf17")
+lifetime = 2.0
+visibility_rect = Rect2(-100, -400, 200, 400)
+process_material = SubResource("ParticleProcessMaterial_pj0hq")
 
-[node name="player_status" parent="FrontLayer" unique_id=1176279467 instance=ExtResource("33_sq6dg")]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=663468352]
+layer = 20
+follow_viewport_enabled = true
 
-[node name="TextureRect" type="ColorRect" parent="FrontLayer" unique_id=1301780441]
-modulate = Color(1, 1, 1, 0)
+[node name="ScreenLayer" type="CanvasLayer" parent="." unique_id=700394862]
+layer = 2
+
+[node name="debug" type="Control" parent="ScreenLayer" unique_id=1908610093]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="debug" type="Control" parent="FrontLayer" unique_id=1908610093]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="Button" type="Button" parent="FrontLayer/debug" unique_id=1757045813]
+[node name="Button" type="Button" parent="ScreenLayer/debug" unique_id=1757045813]
 layout_mode = 0
 offset_left = 577.0
 offset_top = 21.0
@@ -1132,21 +1156,42 @@ offset_bottom = 52.0
 focus_mode = 0
 text = "jiaxie"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="FrontLayer/debug" unique_id=46231279]
+[node name="HBoxContainer" type="HBoxContainer" parent="ScreenLayer/debug" unique_id=46231279]
 layout_mode = 0
 offset_left = 495.0
 offset_top = 59.0
 offset_right = 626.0
 offset_bottom = 99.0
 
-[node name="SpinBox" type="SpinBox" parent="FrontLayer/debug/HBoxContainer" unique_id=105966909]
+[node name="SpinBox" type="SpinBox" parent="ScreenLayer/debug/HBoxContainer" unique_id=105966909]
 layout_mode = 2
 prefix = "回合"
 
-[node name="Button" type="Button" parent="FrontLayer/debug/HBoxContainer" unique_id=100935152]
+[node name="Button" type="Button" parent="ScreenLayer/debug/HBoxContainer" unique_id=100935152]
 layout_mode = 2
 focus_mode = 0
 text = "应用"
+
+[node name="player_status" parent="ScreenLayer" unique_id=1176279467 instance=ExtResource("33_sq6dg")]
+
+[node name="GameFadeBlack" type="ColorRect" parent="ScreenLayer" unique_id=1301780441]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ColorRect" type="ColorRect" parent="ScreenLayer" unique_id=1693023501]
+visible = false
+material = SubResource("ShaderMaterial_htemk")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=122568036]
 libraries/ = SubResource("AnimationLibrary_bvdym")
@@ -1154,18 +1199,10 @@ libraries/ = SubResource("AnimationLibrary_bvdym")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=704538624]
 environment = SubResource("Environment_htemk")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=308996048]
+[node name="shake_camera" type="Camera2D" parent="." unique_id=1320775228]
 position = Vector2(320, 240)
-
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1693023501]
-visible = false
-material = SubResource("ShaderMaterial_htemk")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+script = ExtResource("39_nuqra")
+metadata/_custom_type_script = "uid://md1qx02qqsy2"
 
 [connection signal="enemy_round_start" from="." to="." method="_on_enemy_round_start"]
 [connection signal="enemy_round_start" from="." to="Enemy/Toriel" method="_on_control_enemy_round_start"]
@@ -1177,5 +1214,5 @@ grow_vertical = 2
 [connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/ItemButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/MercyButton" to="." method="_on_button_action_selected"]
-[connection signal="pressed" from="FrontLayer/debug/Button" to="." method="_debug_add_hp"]
-[connection signal="pressed" from="FrontLayer/debug/HBoxContainer/Button" to="." method="_debug_change_round"]
+[connection signal="pressed" from="ScreenLayer/debug/Button" to="." method="_debug_add_hp"]
+[connection signal="pressed" from="ScreenLayer/debug/HBoxContainer/Button" to="." method="_debug_change_round"]

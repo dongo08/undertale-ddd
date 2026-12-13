@@ -1,0 +1,317 @@
+[gd_scene format=3 uid="uid://b2a7nq68dwqt4"]
+
+[ext_resource type="FontFile" uid="uid://ikbkbdwpo0mf" path="res://assets/font/普通字体.ttf" id="1_fl2ew"]
+[ext_resource type="Script" uid="uid://doialricfl821" path="res://scene/battle/battle.gd" id="2_nnn2n"]
+[ext_resource type="Resource" uid="uid://olxqlmr77bo7" path="res://resource/battle_data/test.tres" id="3_4cn3w"]
+[ext_resource type="PackedScene" uid="uid://4elr5pr674ya" path="res://scene/battle/player_status_panel.tscn" id="4_oapwc"]
+[ext_resource type="PackedScene" uid="uid://bn43oxp12t87k" path="res://scene/battle/battle_frame/battle_frame_text.tscn" id="5_0o82c"]
+[ext_resource type="Texture2D" uid="uid://rh6ricecdlbk" path="res://assets/sprites/levels/level0/enemy/Eanaro-1.png" id="6_ml771"]
+[ext_resource type="Script" uid="uid://bak4twd7ph5ti" path="res://scene/battle/enemy_illustration.gd" id="7_prnm6"]
+[ext_resource type="Resource" uid="uid://lh6a343ubet8" path="res://resource/portraits/eanaro_expressions.tres" id="8_r35k0"]
+[ext_resource type="Script" uid="uid://crt3y1sc42aqe" path="res://scripts/dialog/dialog_director.gd" id="9_vx14h"]
+[ext_resource type="Texture2D" uid="uid://ky0glcmhfiq3" path="res://assets/sprites/UI/battle_screen/spr_blconwdshrt_0.png" id="10_u6luw"]
+[ext_resource type="Script" uid="uid://6oxqy74sbkkx" path="res://scene/battle/battle_frame/dialog_panel.gd" id="11_2prnk"]
+[ext_resource type="Script" uid="uid://q80gar0bkm78" path="res://scripts/typewriter_label.gd" id="12_succq"]
+[ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="13_ia487"]
+[ext_resource type="Script" uid="uid://bxxkmygk51k30" path="res://scene/battle/battle_frame/battle_frame_border.gd" id="14_ridwh"]
+[ext_resource type="PackedScene" uid="uid://b5ry1mecij7jb" path="res://scene/battle/battle_frame/attack_bar.tscn" id="15_bc6i2"]
+[ext_resource type="Texture2D" uid="uid://badvkitid30pw" path="res://assets/sprites/UI/battle_screen/spr_fightbt_center_1.png" id="16_o76wo"]
+[ext_resource type="Script" uid="uid://4qp8jj5pw28t" path="res://scene/battle/action_button.gd" id="17_i6fxi"]
+[ext_resource type="Texture2D" uid="uid://bsqjsm41smset" path="res://assets/sprites/UI/battle_screen/spr_actbt_center_0.png" id="18_axhe6"]
+[ext_resource type="Texture2D" uid="uid://3c3lvhsqifwx" path="res://assets/sprites/UI/battle_screen/spr_itembt_0.png" id="19_1fiyr"]
+[ext_resource type="Texture2D" uid="uid://6jjmmkw7g1v6" path="res://assets/sprites/UI/battle_screen/spr_sparebt_0.png" id="20_6ncp0"]
+[ext_resource type="AudioStream" uid="uid://bxr8labkw3e11" path="res://assets/sounds/UI/menu/snd_squeak.wav" id="21_xsffk"]
+[ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="22_x4n3x"]
+[ext_resource type="AudioStream" uid="uid://b0exrudoitwdv" path="res://assets/sounds/UI/text/SND_TXT1.wav" id="23_mo8hy"]
+[ext_resource type="AudioStream" uid="uid://dnmmmmckfe2ai" path="res://assets/sounds/UI/soul/snd_heal_c.wav" id="24_qsm7v"]
+[ext_resource type="AudioStream" uid="uid://d358vjelxwsit" path="res://assets/sounds/battle/snd_vaporized.wav" id="25_lkq3t"]
+[ext_resource type="Texture2D" uid="uid://cwoxjin2q1qt2" path="res://assets/sprites/eff_charge.png" id="27_fl2ew"]
+[ext_resource type="Texture2D" uid="uid://bqvrxo808alx1" path="res://assets/sprites/UI/battle_screen/BG/i.png" id="27_nnn2n"]
+
+[sub_resource type="Theme" id="Theme_14cdr"]
+RichTextLabel/fonts/normal_font = ExtResource("1_fl2ew")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_htemk"]
+texture = ExtResource("10_u6luw")
+texture_margin_left = 40.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ashne"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_qglns"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.49487555, 0.69729733), 3.7478302, -6.768469, 0, 0, Vector2(0.7554905, 0.039473653), -0.36934268, -0.36934268, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_ty5tm"]
+curve = SubResource("Curve_qglns")
+
+[sub_resource type="Curve" id="Curve_re73w"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2532943, 1), 5.320665, -4.4097548, 0, 0, Vector2(0.5065886, 0), 0.0, 0.0, 0, 0, Vector2(0.84773064, 0.25135142), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="Curve" id="Curve_6e8jg"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2445095, 0.50000006), 7.225906, -3.0740824, 0, 0, Vector2(0.4978038, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_wynfb"]
+_limits = [-1.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.25768667, 0.0105262995), 0.0, 0.0, 0, 0, Vector2(0.49926794, -0.25263155), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_2t48w"]
+curve_x = SubResource("Curve_re73w")
+curve_y = SubResource("Curve_6e8jg")
+curve_z = SubResource("Curve_wynfb")
+
+[sub_resource type="Curve" id="Curve_74ugx"]
+_data = [Vector2(0, 1), 0.0, -3.0369344, 0, 0, Vector2(0.5036603, 0.2368421), -0.9267819, 0.7604249, 0, 0, Vector2(0.7364568, 0.39736837), 0.0, 0.0, 0, 0, Vector2(0.99999, 0.36052626), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 5
+
+[sub_resource type="CurveTexture" id="CurveTexture_kcexb"]
+curve = SubResource("Curve_74ugx")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_wt34f"]
+use_rotation_3d = true
+rotation_3d_min = Vector3(0, 0, 0)
+rotation_3d_max = Vector3(0, 0, 0)
+use_rotation_velocity_3d = true
+rotation_velocity_3d_min = Vector3(100, 100, 200)
+rotation_velocity_3d_max = Vector3(110, 110, 210)
+rotation_velocity_3d_curve = SubResource("CurveXYZTexture_2t48w")
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 3.0
+scale_curve = SubResource("CurveTexture_kcexb")
+alpha_curve = SubResource("CurveTexture_ty5tm")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_dtglo"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="Curve_yex4w"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.496437, 0.23287672), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_wt34f"]
+curve = SubResource("Curve_yex4w")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_u0ya7"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(20, 20, 20)
+gravity = Vector3(0, 0, 0)
+scale_min = 4.0
+scale_max = 16.0
+alpha_curve = SubResource("CurveTexture_wt34f")
+
+[sub_resource type="Environment" id="Environment_u0ya7"]
+background_mode = 3
+glow_enabled = true
+
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("squeak_player", "select_player", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "bullet_player", "enemy_dead_player", "snd_heal", "button_container", "player_status", "enemy_illustrations")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_14cdr")
+script = ExtResource("2_nnn2n")
+squeak_player = NodePath("Audio/SqueakPlayer")
+select_player = NodePath("Audio/SelectPlayer")
+battle_data = ExtResource("3_4cn3w")
+fight_button = NodePath("buttons/FightButton")
+act_button = NodePath("buttons/ActButton")
+item_button = NodePath("buttons/ItemButton")
+mercy_button = NodePath("buttons/MercyButton")
+soul = NodePath("Soul")
+attack_bar = NodePath("BattleFrame/Attack")
+battle_frame_text = NodePath("BattleFrameText")
+battle_frame_border = NodePath("BattleFrame/FrameBorder")
+dialog_director = NodePath("DialogDirector")
+bullet_player = NodePath("Audio/BulletPlayer")
+enemy_dead_player = NodePath("Audio/EnemyDead")
+snd_heal = NodePath("Audio/SndHealC")
+button_container = NodePath("buttons")
+player_status = NodePath("player_status")
+enemy_illustrations = [NodePath("Eanaro1"), null]
+
+[node name="player_status" parent="." unique_id=1176279467 instance=ExtResource("4_oapwc")]
+layout_mode = 0
+
+[node name="BattleFrameText" parent="." unique_id=638351971 node_paths=PackedStringArray("master") instance=ExtResource("5_0o82c")]
+layout_mode = 0
+master = NodePath("..")
+
+[node name="Eanaro1" type="Sprite2D" parent="." unique_id=1970804983 node_paths=PackedStringArray("dialog_source")]
+position = Vector2(317, 147)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("6_ml771")
+script = ExtResource("7_prnm6")
+expressions = ExtResource("8_r35k0")
+dialog_source = NodePath("../PanelContainer")
+metadata/_custom_type_script = "uid://bak4twd7ph5ti"
+
+[node name="DialogDirector" type="Node" parent="." unique_id=393206742 node_paths=PackedStringArray("panels")]
+script = ExtResource("9_vx14h")
+panels = [NodePath("../PanelContainer")]
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=174031416 node_paths=PackedStringArray("dialog_label")]
+layout_mode = 0
+offset_left = 355.0
+offset_top = 13.0
+offset_right = 624.0
+offset_bottom = 151.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_htemk")
+script = ExtResource("11_2prnk")
+dialog_label = NodePath("DialogText")
+
+[node name="DialogText" type="RichTextLabel" parent="PanelContainer" unique_id=745890034 node_paths=PackedStringArray("snd_txt")]
+clip_contents = false
+layout_mode = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_constants/line_separation = 8
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "if your soul is greenif your soul is greenif your soul is greenif your soul is green"
+scroll_active = false
+visible_characters_behavior = 1
+script = ExtResource("12_succq")
+snd_txt = NodePath("../../Audio/SndTxt2")
+
+[node name="Soul" parent="." unique_id=172666121 node_paths=PackedStringArray("game") instance=ExtResource("13_ia487")]
+position = Vector2(63, 324)
+game = NodePath("..")
+type = 1
+gravity = 1000.0
+jump_speed = 160.0
+
+[node name="BattleFrame" type="Node2D" parent="." unique_id=1053110815]
+z_index = 1
+
+[node name="FrameBorder" type="AnimatableBody2D" parent="BattleFrame" unique_id=178722229 node_paths=PackedStringArray("collision")]
+position = Vector2(1, 2)
+script = ExtResource("14_ridwh")
+collision = NodePath("CollisionPolygon2D")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BattleFrame/FrameBorder" unique_id=292015208]
+build_mode = 1
+polygon = PackedVector2Array(28, 288, 612, 288, 612, 420, 28, 420)
+
+[node name="Attack" parent="BattleFrame" unique_id=1466610130 node_paths=PackedStringArray("master") instance=ExtResource("15_bc6i2")]
+master = NodePath("../..")
+
+[node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -50.0
+offset_right = 610.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="FightButton" type="TextureRect" parent="buttons" unique_id=586113080]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("16_o76wo")
+script = ExtResource("17_i6fxi")
+
+[node name="Control" type="Control" parent="buttons" unique_id=1960610242]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActButton" type="TextureRect" parent="buttons" unique_id=1637053516]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("18_axhe6")
+script = ExtResource("17_i6fxi")
+type = 1
+
+[node name="Control3" type="Control" parent="buttons" unique_id=359069011]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemButton" type="TextureRect" parent="buttons" unique_id=362768708]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("19_1fiyr")
+script = ExtResource("17_i6fxi")
+type = 2
+
+[node name="Control2" type="Control" parent="buttons" unique_id=1087570725]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MercyButton" type="TextureRect" parent="buttons" unique_id=197171731]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("20_6ncp0")
+script = ExtResource("17_i6fxi")
+type = 3
+
+[node name="Audio" type="Node" parent="." unique_id=1090687409]
+
+[node name="SqueakPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=1979936531]
+stream = ExtResource("21_xsffk")
+bus = &"Sounds"
+
+[node name="SelectPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=1239444292]
+stream = ExtResource("22_x4n3x")
+bus = &"Sounds"
+
+[node name="SndTxt2" type="AudioStreamPlayer" parent="Audio" unique_id=1957019575]
+stream = ExtResource("23_mo8hy")
+bus = &"Sounds"
+
+[node name="SndHealC" type="AudioStreamPlayer" parent="Audio" unique_id=2070926976]
+stream = ExtResource("24_qsm7v")
+bus = &"Sounds"
+
+[node name="BulletPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=674805961]
+stream = SubResource("AudioStreamPolyphonic_6jj7y")
+bus = &"Sounds"
+
+[node name="EnemyDead" type="AudioStreamPlayer" parent="Audio" unique_id=503130301]
+stream = ExtResource("25_lkq3t")
+bus = &"Sounds"
+
+[node name="bg" type="CanvasLayer" parent="." unique_id=1368603485]
+layer = -1
+follow_viewport_enabled = true
+
+[node name="Node2D" type="Node2D" parent="bg" unique_id=1557248807]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Node2D" unique_id=816792413]
+material = SubResource("CanvasItemMaterial_ashne")
+position = Vector2(320, 240)
+amount = 60
+texture = ExtResource("27_nnn2n")
+lifetime = 32.0
+preprocess = 24.0
+fixed_fps = 60
+interpolate = false
+process_material = SubResource("ParticleProcessMaterial_wt34f")
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Node2D" unique_id=339000260]
+material = SubResource("CanvasItemMaterial_dtglo")
+position = Vector2(320, 240)
+texture = ExtResource("27_fl2ew")
+process_material = SubResource("ParticleProcessMaterial_u0ya7")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2105276001]
+environment = SubResource("Environment_u0ya7")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=13595463]
+position = Vector2(320, 240)
+
+[connection signal="action_selected" from="buttons/FightButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/ItemButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/MercyButton" to="." method="_on_button_action_selected"]

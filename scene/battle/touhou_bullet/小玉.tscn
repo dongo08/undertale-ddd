@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://g7vxg1secb66"]
+
+[ext_resource type="Script" uid="uid://bx6lyc67koq8v" path="res://scene/battle/touhou_bullet/大玉.gd" id="1_1b6y2"]
+[ext_resource type="Texture2D" uid="uid://by6y78m0sgimf" path="res://assets/sprites/UI/battle_screen/bullet/bullet1.png" id="2_2f07w"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ivid2"]
+atlas = ExtResource("2_2f07w")
+region = Rect2(240, 48, 16, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2t48w"]
+radius = 6.0
+
+[node name="大玉" type="Area2D" unique_id=1645705505]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_1b6y2")
+can_destory = true
+metadata/_custom_type_script = "uid://cspenvdti3f5f"
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1569202385]
+texture = SubResource("AtlasTexture_ivid2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=298795775]
+shape = SubResource("CircleShape2D_2t48w")

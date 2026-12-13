@@ -16,6 +16,7 @@ func start():
 	
 	await wait(1)
 	play_sound(MUS_SFX_RAINBOWBEAM_1)
+	shake_camera()
 	add_child(shock1)
 	add_child(shock2)
 	create_explode_effect(pos1,Vector2.ONE*0.6)

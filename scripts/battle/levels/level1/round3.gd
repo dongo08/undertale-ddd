@@ -45,7 +45,7 @@ func start():
 	velosity=2.2
 	await wait(2)
 	state=4
-	await wait(8)
+	await wait(6)
 	end()
 
 func _physics_process(delta: float) -> void:
@@ -77,6 +77,9 @@ func _physics_process(delta: float) -> void:
 				var a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad+r_interval/2*r+PI*i)*distance,Vector2.RIGHT.rotated(rad+r_interval/2*r+PI*i-PI),120,12)
 				a.scale*=0.5
 				a.rotation=rad+r_interval/2*r+PI*i+PI/2
+				a.autofree=false
+	elif state==4:
+		distance+=220*delta
 			
 func play():
 	for i in range(40):

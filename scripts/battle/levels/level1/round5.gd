@@ -49,4 +49,5 @@ func spawn_sin_bullet2(pos,move_right: bool = true):
 	var bullet=SINE_BULLET_2.instantiate() as SineBulletAdd
 	bullet.position=pos
 	bullet.move_right=move_right
+	bullet.manager=self
 	add_child(bullet)

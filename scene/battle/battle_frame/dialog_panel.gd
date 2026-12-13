@@ -2,6 +2,8 @@ extends PanelContainer
 class_name DialogPanel
 
 @export var dialog_label: TypewriterLabel
+## 显示时把面板缩到内容大小（气泡对话用；固定尺寸的面板保持默认 false）
+@export var fit_to_content: bool = false
 
 signal finished()
 signal dialog_processed(index:int)
@@ -25,6 +27,16 @@ func show_dialog(dialogs: Array[BaseDialog]):
 		return
 	dialog_label.show_dialog(dialogs)
 	show()
+	if fit_to_content:
+		_resize_to_content.call_deferred()
+
+
+## 按文字实际高度收气泡（fit_content 交给容器会算歪，这里自己量）
+func _resize_to_content() -> void:
+	if dialog_label == null or not visible:
+		return
+	var height := dialog_label.get_content_height() + 40.0
+	size.y = clampf(height, 62.0, 250.0)
 
 func close():
 	if dialog_label:

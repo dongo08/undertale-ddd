@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://n8e5jppqeksd"]
 
 [ext_resource type="Script" uid="uid://doialricfl821" path="res://scene/battle/battle.gd" id="1_74lao"]
-[ext_resource type="Script" uid="uid://cpahmgkq7a1li" path="res://scripts/UI/touch_controls.gd" id="1_touch"]
 [ext_resource type="Resource" uid="uid://olxqlmr77bo7" path="res://resource/battle_data/test.tres" id="2_288au"]
 [ext_resource type="PackedScene" uid="uid://4elr5pr674ya" path="res://scene/battle/player_status_panel.tscn" id="4_1ba6n"]
 [ext_resource type="FontFile" uid="uid://ikbkbdwpo0mf" path="res://assets/font/普通字体.ttf" id="5_j1ccn"]
@@ -22,10 +21,10 @@
 [ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="14_qyclh"]
 [ext_resource type="AudioStream" uid="uid://d358vjelxwsit" path="res://assets/sounds/battle/snd_vaporized.wav" id="23_qxgud"]
 [ext_resource type="AudioStream" uid="uid://dnmmmmckfe2ai" path="res://assets/sounds/UI/soul/snd_heal_c.wav" id="24_j2v24"]
-[ext_resource type="Texture2D" uid="uid://hqni76blspwk" path="res://assets/sprites/UI/battle_screen/bullet/大玉.png" id="30_qq7g6"]
+[ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="26_1ba6n"]
 [ext_resource type="AudioStream" uid="uid://b0exrudoitwdv" path="res://assets/sounds/UI/text/SND_TXT1.wav" id="32_sev40"]
 [ext_resource type="Script" uid="uid://q80gar0bkm78" path="res://scripts/typewriter_label.gd" id="50_typewriter"]
-[ext_resource type="Resource" path="res://resource/portraits/eanaro_expressions.tres" id="51_eanaroexpr"]
+[ext_resource type="Resource" uid="uid://lh6a343ubet8" path="res://resource/portraits/eanaro_expressions.tres" id="51_eanaroexpr"]
 [ext_resource type="Script" uid="uid://crt3y1sc42aqe" path="res://scripts/dialog/dialog_director.gd" id="60_dirdlg"]
 
 [sub_resource type="Theme" id="Theme_14cdr"]
@@ -39,9 +38,6 @@ texture_margin_right = 16.0
 texture_margin_bottom = 16.0
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
-
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_j3pel"]
-blend_mode = 4
 
 [sub_resource type="Environment" id="Environment_u0ya7"]
 background_mode = 3
@@ -72,11 +68,8 @@ bullet_player = NodePath("Audio/BulletPlayer")
 enemy_dead_player = NodePath("Audio/EnemyDead")
 snd_heal = NodePath("Audio/SndHealC")
 button_container = NodePath("buttons")
-player_status = NodePath("player_status")
+player_status = NodePath("ScreenLayer/player_status")
 enemy_illustrations = [NodePath("Eanaro1"), NodePath("Eanaro2")]
-
-[node name="player_status" parent="." unique_id=1176279467 instance=ExtResource("4_1ba6n")]
-layout_mode = 0
 
 [node name="BattleFrameText" parent="." unique_id=638351971 node_paths=PackedStringArray("master") instance=ExtResource("5_qxgud")]
 layout_mode = 0
@@ -153,6 +146,9 @@ snd_txt = NodePath("../../Audio/SndTxt2")
 [node name="Soul" parent="." unique_id=172666121 node_paths=PackedStringArray("game") instance=ExtResource("6_qyclh")]
 position = Vector2(63, 324)
 game = NodePath("..")
+type = 1
+gravity = 1000.0
+jump_speed = 160.0
 
 [node name="BattleFrame" type="Node2D" parent="." unique_id=1053110815]
 z_index = 1
@@ -171,14 +167,12 @@ master = NodePath("../..")
 
 [node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = -1
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -290.0
+offset_left = 30.0
 offset_top = -50.0
-offset_right = 290.0
+offset_right = 610.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -248,14 +242,28 @@ bus = &"Sounds"
 stream = ExtResource("23_qxgud")
 bus = &"Sounds"
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1614904449]
-script = ExtResource("1_touch")
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1787545725]
+layer = 20
+follow_viewport_enabled = true
 
-[node name="大玉" type="Sprite2D" parent="." unique_id=827090418]
-material = SubResource("CanvasItemMaterial_j3pel")
-position = Vector2(241, 155)
-scale = Vector2(0.3028169, 0.3116198)
-texture = ExtResource("30_qq7g6")
+[node name="ScreenLayer" type="CanvasLayer" parent="." unique_id=1231909379]
+
+[node name="player_status" parent="ScreenLayer" unique_id=1176279467 instance=ExtResource("4_1ba6n")]
+anchors_preset = -1
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fade" type="ColorRect" parent="ScreenLayer" unique_id=679115339]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BattleCamera" type="Camera2D" parent="." unique_id=902115311]
+position = Vector2(320, 240)
+script = ExtResource("26_1ba6n")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2105276001]
 environment = SubResource("Environment_u0ya7")

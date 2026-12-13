@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://cmyb810k6dw7d"]
 
 [ext_resource type="Script" uid="uid://but4ur02fb1sx" path="res://scene/battle/tools/enemy_round_test.gd" id="1_3uysb"]
-[ext_resource type="Script" uid="uid://xd6qkypr0a7a" path="res://scripts/battle/levels/level1/round1.gd" id="2_jepsn"]
+[ext_resource type="Script" uid="uid://ddyui65b8dqlk" path="res://scripts/battle/levels/level1/round2.gd" id="2_jepsn"]
 [ext_resource type="Script" uid="uid://bxxkmygk51k30" path="res://scene/battle/battle_frame/battle_frame_border.gd" id="3_ago2a"]
 [ext_resource type="PackedScene" uid="uid://b5ry1mecij7jb" path="res://scene/battle/battle_frame/attack_bar.tscn" id="4_mjwdl"]
 [ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="6_i8eta"]
 [ext_resource type="Script" uid="uid://bgsmn2fvofrpt" path="res://scripts/player/player_status.gd" id="7_jepsn"]
 [ext_resource type="Shader" uid="uid://kfhbqc7xh34e" path="res://shader/beam_shockwave.gdshader" id="13_lgenn"]
+[ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="14_lgenn"]
 [ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="15_agd3p"]
 [ext_resource type="AudioStream" uid="uid://bxr8labkw3e11" path="res://assets/sounds/UI/menu/snd_squeak.wav" id="16_6evwu"]
 [ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="17_l3awm"]
@@ -85,7 +86,6 @@ polygon = PackedVector2Array(28, 288, 612, 288, 612, 420, 28, 420)
 position = Vector2(1, 2)
 
 [node name="Soul" parent="BattleFrame" unique_id=172666121 instance=ExtResource("15_agd3p")]
-z_index = 5
 position = Vector2(315, 356)
 player_status = SubResource("Resource_lgenn")
 
@@ -131,5 +131,10 @@ offset_left = -90.0
 offset_right = 111.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=952330166]
+position = Vector2(320, 240)
+script = ExtResource("14_lgenn")
+metadata/_custom_type_script = "uid://md1qx02qqsy2"
 
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

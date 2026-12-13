@@ -13,5 +13,5 @@ func _process(delta: float) -> void:
 
 func destroy_animate():
 	var tween=create_tween()
-	tween.tween_property(sprite_2d,"scale",Vector2(0,0),0.3)
-	await BattleClock.wait_seconds(0.3)
+	tween.tween_property(sprite_2d,"scale",Vector2(0,0),0.2)
+	await BattleClock.wait_seconds(0.2)

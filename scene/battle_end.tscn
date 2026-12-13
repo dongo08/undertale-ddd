@@ -68,7 +68,7 @@ gradient = SubResource("Gradient_1ysuq")
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1ysuq"]
 particle_flag_disable_z = true
 emission_shape = 3
-emission_box_extents = Vector3(100, 300, 1)
+emission_box_extents = Vector3(100, 280, 1)
 angle_min = 227.40001
 angle_max = 227.40001
 direction = Vector3(1, 0.1, 0)
@@ -137,12 +137,12 @@ process_material = SubResource("ParticleProcessMaterial_nylpy")
 
 [node name="GPUParticles2D3" type="GPUParticles2D" parent="." unique_id=1420768372]
 texture_filter = 2
-position = Vector2(24, 177)
+position = Vector2(24, 200)
 amount = 800
 texture = ExtResource("2_1ysuq")
-lifetime = 8.0
+lifetime = 10.0
 preprocess = 10.0
-visibility_rect = Rect2(-100, -100, 400, 200)
+visibility_rect = Rect2(-100, -100, 400, 190)
 process_material = SubResource("ParticleProcessMaterial_1ysuq")
 
 [node name="GPUParticles2D4" type="GPUParticles2D" parent="." unique_id=1456672096]

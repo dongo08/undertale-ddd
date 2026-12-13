@@ -110,13 +110,25 @@ func spawn_base_bullet(pos: Vector2, direction: Vector2, speed: float = 300,life
 	bullets.append(bullet)
 	return bullet
 
+func spawn_bullet_packed(packed:PackedScene):
+	var bullet = packed.instantiate() as BaseBullet
+	bullet.manager=self
+	add_child(bullet)
+	bullets.append(bullet)
+	return bullet
 
 
 
-func spawn_bullet_fan(origin: Vector2, dir: Vector2, spread: float, count: int, speed: float = 300):
-	for i in range(count):
-		var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
-		spawn_base_bullet(origin, angle, speed)
+func spawn_bullet_fan(origin: Vector2, dir: Vector2, spread: float, count: int, speed: float = 300, even:bool=false):
+	if even and count>0:
+		dir=dir.rotated(spread / float(count - 1)/2)
+		for i in range(count-1): 
+			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
+			spawn_base_bullet(origin, angle, speed)
+	else:
+		for i in range(count):
+			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
+			spawn_base_bullet(origin, angle, speed)
 
 func spawn_bullet_circle(center: Vector2, count: int, speed: float = 300, bscale:Vector2=Vector2.ONE, offset_angle: float = 0.0,change_rotate:bool=true):
 	var step = TAU / count
@@ -180,3 +192,12 @@ func create_explode_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE):
 
 func create_physics_tween()->Tween:
 	return create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	
+func get_visible_rect()->Rect2:
+	if master:
+		return master.get_visible_rect()
+	return get_tree().root.get_visible_rect()
+	
+func shake_camera(strength: float = 6.0, seconds: float = 0.4)->void:
+	if master:
+		master.shake_camera(strength,seconds)

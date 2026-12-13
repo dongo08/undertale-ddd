@@ -15,3 +15,4 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("accept"):
 		BGM.stop(2)
 		Global.change_scene_to_packed(load("uid://p40nr6suok34"),2,Color.BLACK)
+		set_process(false)

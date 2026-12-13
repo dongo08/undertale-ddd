@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0i7x1rkqfp4t"
-path="res://.godot/imported/slow_effect.png-cbf8dbd576b7deadd848d3bdc537079d.ctex"
+uid="uid://bvr11s2jmtgw6"
+path="res://.godot/imported/bullet3.png-be7be55baec63fa5301d7cc7e6b7188f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/UI/battle_screen/SOUL/slow_effect.png"
-dest_files=["res://.godot/imported/slow_effect.png-cbf8dbd576b7deadd848d3bdc537079d.ctex"]
+source_file="res://assets/sprites/UI/battle_screen/bullet/bullet3.png"
+dest_files=["res://.godot/imported/bullet3.png-be7be55baec63fa5301d7cc7e6b7188f.ctex"]
 
 [params]
 

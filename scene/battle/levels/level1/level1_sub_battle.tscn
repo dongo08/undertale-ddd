@@ -31,6 +31,7 @@
 [ext_resource type="AudioStream" uid="uid://c3cc280i0wmp5" path="res://assets/sounds/UI/text/snd_txttor.wav" id="30_g26pf"]
 [ext_resource type="AudioStream" uid="uid://bbr5ecs56y27u" path="res://assets/sounds/UI/encounter.ogg" id="32_gskto"]
 [ext_resource type="Script" uid="uid://deltq24ei2ai4" path="res://scripts/dialog/expression_dialog.gd" id="33_exprdlg"]
+[ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="34_g26pf"]
 [ext_resource type="Resource" uid="uid://qkeluwi8lgqh" path="res://resource/portraits/toriel_expressions.tres" id="34_toriexpr"]
 [ext_resource type="Script" uid="uid://crt3y1sc42aqe" path="res://scripts/dialog/dialog_director.gd" id="35_dirdlg"]
 
@@ -158,7 +159,7 @@ texture_margin_bottom = 16.0
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
 
-[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("encounter_player", "black", "squeak_player", "select_player", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "bullet_player", "button_container", "player_status", "enemy_illustrations")]
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("encounter_player", "black", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "button_container", "player_status", "battle_camera", "squeak_player", "select_player", "bullet_player", "enemy_illustrations")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -171,8 +172,6 @@ dialog1 = Array[ExtResource("7_1j7dk")]([SubResource("Resource_g26pf")])
 dialog2 = Array[ExtResource("7_1j7dk")]([SubResource("Resource_62146"), SubResource("Resource_gskto"), SubResource("Resource_fgjx5")])
 encounter_player = NodePath("Audio/Encounter")
 black = NodePath("ColorRect")
-squeak_player = NodePath("Audio/SqueakPlayer")
-select_player = NodePath("Audio/SelectPlayer")
 battle_data = SubResource("Resource_djoff")
 autostart = true
 fight_button = NodePath("buttons/FightButton")
@@ -184,9 +183,12 @@ attack_bar = NodePath("BattleFrame/Attack")
 battle_frame_text = NodePath("BattleFrameText")
 battle_frame_border = NodePath("BattleFrame/FrameBorder")
 dialog_director = NodePath("DialogDirector")
-bullet_player = NodePath("Audio/BulletPlayer")
 button_container = NodePath("buttons")
 player_status = NodePath("player_status")
+battle_camera = NodePath("BattleCamera")
+squeak_player = NodePath("Audio/SqueakPlayer")
+select_player = NodePath("Audio/SelectPlayer")
+bullet_player = NodePath("Audio/BulletPlayer")
 enemy_illustrations = [NodePath("Toriel")]
 
 [node name="player_status" parent="." unique_id=303389071 instance=ExtResource("9_7h0kh")]
@@ -347,14 +349,12 @@ master = NodePath("../..")
 
 [node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = -1
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -290.0
+offset_left = 30.0
 offset_top = -50.0
-offset_right = 290.0
+offset_right = 610.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -434,6 +434,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="BattleCamera" type="Camera2D" parent="." unique_id=1191698401]
+position = Vector2(320, 240)
+script = ExtResource("34_g26pf")
+metadata/_custom_type_script = "uid://md1qx02qqsy2"
 
 [connection signal="action_selected" from="buttons/FightButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]

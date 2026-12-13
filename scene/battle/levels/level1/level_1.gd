@@ -73,7 +73,7 @@ func _on_enemy_dead2(_index:int):
 		enemy_illustration.modulate.a-=0.02
 		await get_tree().physics_frame
 		enemy_illustration.material.set_shader_parameter("strength",progress)
-		
+	#finish_replay(1)
 	Global.change_scene_to_packed(BATTLE_END,4,Color.BLACK)
 
 func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
@@ -186,8 +186,8 @@ func _on_round_end(index:int) -> void:
 			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(340,30),1)
 		1:
 			fireball_tween=create_tween()
-			fireball_tween.tween_property(fireball_l,"position",Vector2(-20,150),0.5)
-			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(660,150),0.5)
+			fireball_tween.tween_property(fireball_l,"position",Vector2(-200,150),0.6)
+			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(840,150),0.6)
 		2:
 			fireball_tween=create_tween()
 			fireball_tween.tween_property(fireball_l,"modulate:a",0,0.5)
@@ -208,7 +208,7 @@ func _on_round_end(index:int) -> void:
 			fireball_tween.tween_property(fireball_l,"position",Vector2(230,40),1)
 			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(410,40),1)
 			fireball_tween.parallel().tween_property(whole_wing,"scale:x",1,1).from(0)
-			fireball_tween.parallel().tween_callback(func():whole_wing.show();crash.play();create_explode_effect(Vector2(320,150),Vector2.ONE*0.7))
+			fireball_tween.parallel().tween_callback(func():whole_wing.show();crash.play();create_explode_effect(Vector2(320,150),Vector2.ONE*0.7));shake_camera()
 			fireball_tween.tween_callback(func():whole_wing_particles.show())
 		9:
 			fireball_tween=create_tween()
@@ -227,3 +227,7 @@ func _on_enemy_round_start(index: int) -> void:
 			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(410,60),1)
 			fireball_tween.tween_property(fireball_l,"position",Vector2(240,60),1).set_delay(3)
 			fireball_tween.parallel().tween_property(fireball_r,"position",Vector2(400,260),1).set_delay(3)
+			
+			
+			
+			

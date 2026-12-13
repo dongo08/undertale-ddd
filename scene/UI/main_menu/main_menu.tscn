@@ -131,11 +131,13 @@ start_label = NodePath("VBoxContainer2/StartLabel")
 
 [node name="bg" type="VBoxContainer" parent="." unique_id=734281037]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 11
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -640.0
 offset_bottom = 62.0
-grow_horizontal = 2
+grow_horizontal = 0
 grow_vertical = 2
 
 [node name="Control" type="Control" parent="bg" unique_id=1930053820]
@@ -143,18 +145,18 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control" unique_id=458620687]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control" unique_id=987337188]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -165,18 +167,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(80, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control6" unique_id=672889496]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control6" unique_id=891218407]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -187,18 +189,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(160, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control7" unique_id=229301400]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control7" unique_id=1064388039]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -209,18 +211,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(240, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control8" unique_id=1772823995]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control8" unique_id=1418143065]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -231,18 +233,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(320, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control9" unique_id=1378717706]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control9" unique_id=1155542699]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -253,18 +255,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(400, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control10" unique_id=1207665869]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control10" unique_id=240697360]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -275,18 +277,18 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(480, 0)
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/Control11" unique_id=763891043]
-amount = 5
+amount = 7
 texture = ExtResource("1_smsuw")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_v562b")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg/Control11" unique_id=1620005867]
-amount = 5
+amount = 7
 texture = ExtResource("2_tkjf2")
-lifetime = 6.5
-preprocess = 6.22
+lifetime = 10.0
+preprocess = 10.0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_smsuw")
 
@@ -299,26 +301,47 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="GPUParticles2D2" type="GPUParticles2D" parent="." unique_id=1417368903]
-position = Vector2(663, 248)
-amount = 24
-texture = ExtResource("3_tkjf2")
-lifetime = 8.0
-preprocess = 8.2
-process_material = SubResource("ParticleProcessMaterial_htemk")
+[node name="Control" type="Control" parent="." unique_id=934148215]
+layout_mode = 1
+anchor_left = 0.30100003
+anchor_top = 0.5
+anchor_right = 0.30100003
+anchor_bottom = 0.5
+offset_left = 107.359985
+offset_top = -20.0
+offset_right = 147.35999
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="Logo" type="Sprite2D" parent="." unique_id=843516500]
-position = Vector2(213, 60)
+[node name="Logo" type="Sprite2D" parent="Control" unique_id=843516500]
+position = Vector2(-87, -160)
 scale = Vector2(0.4, 0.4)
 texture = ExtResource("5_2eoek")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="." unique_id=357903031]
-layout_mode = 0
-offset_left = 470.0
-offset_top = 297.0
-offset_right = 603.0
-offset_bottom = 466.0
-theme_override_constants/separation = 8
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.83800006
+anchor_top = 0.54200006
+anchor_right = 0.83800006
+anchor_bottom = 1.0
+offset_left = -66.32007
+offset_top = 27.839966
+offset_right = 66.67993
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="VBoxContainer2" unique_id=1417368903]
+position = Vector2(193, -40)
+amount = 24
+texture = ExtResource("3_tkjf2")
+lifetime = 8.0
+preprocess = 8.2
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_htemk")
 
 [node name="StartLabel" type="Button" parent="VBoxContainer2" unique_id=1616841622]
 layout_mode = 2
