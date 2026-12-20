@@ -159,7 +159,7 @@ texture_margin_bottom = 16.0
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
 
-[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("encounter_player", "black", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "button_container", "player_status", "battle_camera", "squeak_player", "select_player", "bullet_player", "enemy_illustrations")]
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("encounter_player", "black", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "enemy_illustrations", "dialog_director", "button_container", "player_status", "battle_camera", "squeak_player", "select_player", "bullet_player")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -182,6 +182,7 @@ soul = NodePath("Soul")
 attack_bar = NodePath("BattleFrame/Attack")
 battle_frame_text = NodePath("BattleFrameText")
 battle_frame_border = NodePath("BattleFrame/FrameBorder")
+enemy_illustrations = [NodePath("Toriel")]
 dialog_director = NodePath("DialogDirector")
 button_container = NodePath("buttons")
 player_status = NodePath("player_status")
@@ -189,7 +190,6 @@ battle_camera = NodePath("BattleCamera")
 squeak_player = NodePath("Audio/SqueakPlayer")
 select_player = NodePath("Audio/SelectPlayer")
 bullet_player = NodePath("Audio/BulletPlayer")
-enemy_illustrations = [NodePath("Toriel")]
 
 [node name="player_status" parent="." unique_id=303389071 instance=ExtResource("9_7h0kh")]
 layout_mode = 0

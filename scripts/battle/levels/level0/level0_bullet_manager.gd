@@ -1,1 +1,2 @@
 extends BaseEnemyTurnManager
+class_name Level0EnemyTurnManager

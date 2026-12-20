@@ -49,91 +49,91 @@ uniform float excite_strength : hint_range(0.0, 2.0) = 0.6; // 激励强度（�
 // ---------------- 噪声工具 ----------------
 // 简易 3D value noise
 float hash(vec3 p) {
-    p = fract(p * 0.3183099 + 0.1);
-    p *= 17.0;
-    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+	p = fract(p * 0.3183099 + 0.1);
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
 float noise(vec3 x) {
-    vec3 i = floor(x);
-    vec3 f = fract(x);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-        mix(mix(hash(i + vec3(0.0, 0.0, 0.0)), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
-            mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
-        mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
-            mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
-        f.z);
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(mix(hash(i + vec3(0.0, 0.0, 0.0)), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
+			mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
+			mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+		f.z);
 }
 
 // 4 层分形叠加，产生更丰富的流动细节
 float fbm(vec3 p) {
-    float v = 0.0;
-    float a = 0.5;
-    for (int i = 0; i < 4; i++) {
-        v += a * noise(p);
-        p = p * 2.0 + vec3(11.3, 7.1, 3.7);
-        a *= 0.5;
-    }
-    return v;
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += a * noise(p);
+		p = p * 2.0 + vec3(11.3, 7.1, 3.7);
+		a *= 0.5;
+	}
+	return v;
 }
 
 void fragment() {
-    float t = TIME;
-    vec4 base = COLOR; // 初始 COLOR 已含节点 color 与父节点 modulate 链
+	float t = TIME;
+	vec4 base = COLOR; // 初始 COLOR 已含节点 color 与父节点 modulate 链
 
-    // 条中心位置：手动控制，或自动往返扫过
-    float cx = bar_x;
-    if (auto_scan) {
-        cx = 0.5 + 0.5 * sin(t * scan_speed * TAU);
-    }
+	// 条中心位置：手动控制，或自动往返扫过
+	float cx = bar_x;
+	if (auto_scan) {
+		cx = 0.5 + 0.5 * sin(t * scan_speed * TAU);
+	}
 
-    // ---- 1. 边缘扰动：噪声让条随 y 横向弯曲/抖动 ----
-    float wob = fbm(vec3(UV.y * noise_scale, t * flow_speed, 0.0));      // 粗扰动
-    float fine = fbm(vec3(UV.y * noise_scale * 4.0, t * flow_speed * 1.6, 1.7)); // 细扰动
-    float offset = (wob - 0.5) * 2.0 * edge_warp + (fine - 0.5) * edge_warp * 0.5;
+	// ---- 1. 边缘扰动：噪声让条随 y 横向弯曲/抖动 ----
+	float wob = fbm(vec3(UV.y * noise_scale, t * flow_speed, 0.0));      // 粗扰动
+	float fine = fbm(vec3(UV.y * noise_scale * 4.0, t * flow_speed * 1.6, 1.7)); // 细扰动
+	float offset = (wob - 0.5) * 2.0 * edge_warp + (fine - 0.5) * edge_warp * 0.5;
 
-    float d = abs(UV.x - cx + offset);
-    float half_w = bar_width * 0.5;
+	float d = abs(UV.x - cx + offset);
+	float half_w = bar_width * 0.5;
 
-    // ---- 2. 边缘雾化：过渡带宽度随噪声流动，雾气般散开 ----
-    float fog = fog_width * (0.6 + 0.8 * fbm(vec3(UV.y * noise_scale * 2.0, t * flow_speed * 1.3, 9.0)));
-    float bar = 1.0 - smoothstep(half_w - fog, half_w + fog, d);
+	// ---- 2. 边缘雾化：过渡带宽度随噪声流动，雾气般散开 ----
+	float fog = fog_width * (0.6 + 0.8 * fbm(vec3(UV.y * noise_scale * 2.0, t * flow_speed * 1.3, 9.0)));
+	float bar = 1.0 - smoothstep(half_w - fog, half_w + fog, d);
 
-    // ---- 3. 纵向范围：条从顶部延伸 bar_height，底部柔和收尾 ----
-    float h_tail = 0.01; // 底部收尾渐变宽度
-    float range_mask = 1.0 - smoothstep(bar_height - h_tail, bar_height + h_tail, UV.y);
+	// ---- 3. 纵向范围：条从顶部延伸 bar_height，底部柔和收尾 ----
+	float h_tail = 0.01; // 底部收尾渐变宽度
+	float range_mask = 1.0 - smoothstep(bar_height - h_tail, bar_height + h_tail, UV.y);
 
-    // ---- 4. 条内流动纹理 + 纵向能量条纹 ----
-    float flow = fbm(vec3(UV.x * noise_scale * 1.5, UV.y * noise_scale * 2.5, t * flow_speed));
-    float streak = fbm(vec3(UV.y * noise_scale * 3.0, t * flow_speed * 2.2, 5.0));
-    streak = smoothstep(0.4, 0.95, streak);
+	// ---- 4. 条内流动纹理 + 纵向能量条纹 ----
+	float flow = fbm(vec3(UV.x * noise_scale * 1.5, UV.y * noise_scale * 2.5, t * flow_speed));
+	float streak = fbm(vec3(UV.y * noise_scale * 3.0, t * flow_speed * 2.2, 5.0));
+	streak = smoothstep(0.4, 0.95, streak);
 
-    // ---- 合成 ----
-    vec3 col = vec3(0.0);
+	// ---- 合成 ----
+	vec3 col = vec3(0.0);
 
-    // 辉光（仅在条的有效范围内）
-    float glow = exp(-d * d / (2.0 * glow_width * glow_width));
-    col += glow_color.rgb * glow * glow_strength * intensity * range_mask;
+	// 辉光（仅在条的有效范围内）
+	float glow = exp(-d * d / (2.0 * glow_width * glow_width));
+	col += glow_color.rgb * glow * glow_strength * intensity * range_mask;
 
-    // 条本体 + 内部流动明暗
-    float body_mask = bar * range_mask;
-    float body = body_mask * intensity;
-    vec3 body_col = bar_color.rgb;
-    body_col *= 0.65 + 0.45 * flow * inner_flow + 0.55 * streak * streaks;
-    body_col = clamp(body_col, vec3(0.0), vec3(1.0));
-    col += body_col * body;
+	// 条本体 + 内部流动明暗
+	float body_mask = bar * range_mask;
+	float body = body_mask * intensity;
+	vec3 body_col = bar_color.rgb;
+	body_col *= 0.65 + 0.45 * flow * inner_flow + 0.55 * streak * streaks;
+	body_col = clamp(body_col, vec3(0.0), vec3(1.0));
+	col += body_col * body;
 
-    // ---- 5. 外部噪声激励：噪声贴图从上往下滚动，调制条内颜色 ----
-    // nuv.y 用 "UV.y - t" 采样，图案即向下滑动；fract 保证循环平铺
-    if (noise_tex_enabled) {
-        vec2 nuv = vec2(UV.x * noise_uv_scale, fract(UV.y * noise_uv_scale - t * noise_scroll_speed));
-        float n = texture(noise_tex, nuv).r;
-        vec3 exc = vec3(1.0 + (n - 0.5) * excite_strength); // 以 0.5 为中点上下激励
-        col = mix(col, col * exc, body_mask);               // 只作用于条（含雾化边缘）
-    }
+	// ---- 5. 外部噪声激励：噪声贴图从上往下滚动，调制条内颜色 ----
+	// nuv.y 用 "UV.y - t" 采样，图案即向下滑动；fract 保证循环平铺
+	if (noise_tex_enabled) {
+		vec2 nuv = vec2(UV.x * noise_uv_scale, fract(UV.y * noise_uv_scale - t * noise_scroll_speed));
+		float n = texture(noise_tex, nuv).r;
+		vec3 exc = vec3(1.0 + (n - 0.5) * excite_strength); // 以 0.5 为中点上下激励
+		col = mix(col, col * exc, body_mask);               // 只作用于条（含雾化边缘）
+	}
 
-    // 响应节点 color 与父节点 modulate：最终输出 = 本效果 × 初始 COLOR
-    COLOR.rgb = col * base.rgb;
-    COLOR.a = clamp(body + glow * glow_strength * range_mask, 0.0, 1.0) * base.a;
+	// 响应节点 color 与父节点 modulate：最终输出 = 本效果 × 初始 COLOR
+	COLOR.rgb = col * base.rgb;
+	COLOR.a = clamp(body + glow * glow_strength * range_mask, 0.0, 1.0) * base.a;
 }

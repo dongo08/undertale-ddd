@@ -8,10 +8,7 @@ func _ready() -> void:
 	#enemy_turn_manager.finished.connect(enemy_turn_finished)
 	add_child(enemy_turn_manager)
 	enemy_turn_manager.start()
-	#$WindowsFileSystem.start_hover_tracking()
 
-func _on_windows_file_system_hover_file_changed(hover: Dictionary) -> void:
-	print(hover)
 
 #
 #func _on_timer_timeout() -> void:

@@ -23,7 +23,6 @@ var offsets: Array[float] = []
 var polygon := PackedVector2Array()
 var line_color := Color(0.72, 0.30, 0.95, 0.95)
 var line_width := 2.0
-var glow_width := 6.0
 
 
 func setup(line_center: Vector2, line_angle_deg: float, lane_offsets: Array[float],
@@ -55,5 +54,4 @@ func _draw() -> void:
 			PackedVector2Array([origin - dir * 1000.0, origin + dir * 1000.0]),
 			polygon)
 		for piece in pieces:
-			draw_polyline(piece, Color(line_color, 0.16), glow_width, true)
 			draw_polyline(piece, line_color, line_width, true)

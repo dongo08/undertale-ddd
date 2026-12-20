@@ -1,10 +1,11 @@
 extends Node2D
 class_name BaseEnemyTurnManager
-const BASE_BULLET = preload("uid://c7koqprdebrfr")
+const BASE_BULLET = preload("uid://dc41q0lfey1qr")
 const EXPLODE_EFFECT = preload("uid://djpv4bs5mo5ui")
 const SE_TAN_00 = preload("uid://oie1o8543ko7")
 const 弹幕嗡声 = preload("uid://xuishfumuwcu")
 const SE_TAN_02 = preload("uid://bhbpd23lvqvvc")
+const TOUHOU_BULLET = preload("uid://crb6x0kcty3wy")
 
 @export var master: BattleManager
 var bullets: Array[BaseBullet]
@@ -85,10 +86,13 @@ func move_soul(pos: Vector2):
 	if master.soul:
 		master.soul.position = pos
 
-func set_soul_mode(mode: Soul.Type):
-	master.soul.type = mode
+func set_soul_mode(mode: Soul.Type,fx:bool=true):
+	if fx:
+		master.soul.change_type(mode)
+	else:
+		master.soul.type=mode
 
-func set_soul_gravity(dir: Soul.GDir):
+func set_soul_gravity(dir: Soul.Dir):
 	master.soul.g_dir = dir
 
 func lock_soul(locked: bool):
@@ -105,6 +109,19 @@ func spawn_base_bullet(pos: Vector2, direction: Vector2, speed: float = 300,life
 	bullet.speed=speed
 	bullet.lifetime=lifetime
 	
+	add_child(bullet)
+	
+	bullets.append(bullet)
+	return bullet
+
+func spawn_touhou_bullet(kind_value: TouhouBullet.Kind, variant_value: TouhouBullet.Variant = TouhouBullet.Variant.WHITE,
+		pos: Vector2 = Vector2.ZERO, direction_value: Vector2 = Vector2.DOWN,
+		speed_value: float = 300.0, damage_value: float = 2.0, type_value: TouhouBullet.Type = TouhouBullet.Type.NORMAL) -> TouhouBullet:
+	var bullet = TOUHOU_BULLET.instantiate() as TouhouBullet
+	bullet.setup(kind_value, variant_value, pos, direction_value,
+		speed_value, type_value,
+		damage_value)
+	bullet.manager=self
 	add_child(bullet)
 	
 	bullets.append(bullet)
@@ -201,3 +218,12 @@ func get_visible_rect()->Rect2:
 func shake_camera(strength: float = 6.0, seconds: float = 0.4)->void:
 	if master:
 		master.shake_camera(strength,seconds)
+
+func enter_purple_soul(center: Vector2, angle_deg: float, offsets: Array[float],min_along: float, max_along: float, start_lane: int = -1) -> Node2D:
+	if master:
+		return master.enter_purple_soul(center, angle_deg, offsets,min_along, max_along, start_lane)
+	return null
+
+func enter_green_soul() -> void:
+	if master:
+		master.enter_green_soul()

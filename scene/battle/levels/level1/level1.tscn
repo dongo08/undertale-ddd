@@ -270,6 +270,9 @@ scale_curve = SubResource("CurveTexture_14cdr")
 color_ramp = SubResource("GradientTexture1D_htemk")
 alpha_curve = SubResource("CurveTexture_jxa3c")
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_xsffk"]
+blend_mode = 1
+
 [sub_resource type="Curve" id="Curve_pj0hq"]
 _limits = [0.0, 0.5, 0.0, 1.0]
 _data = [Vector2(0, 0.101990074), 0.0, -0.31333822, 0, 0, Vector2(1, 0), -1.5663035, 0.0, 0, 0]
@@ -294,23 +297,26 @@ scale_curve = SubResource("CurveTexture_14cdr")
 color_ramp = SubResource("GradientTexture1D_vrygm")
 alpha_curve = SubResource("CurveTexture_q4lci")
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_x4n3x"]
+blend_mode = 1
+
 [sub_resource type="Curve" id="Curve_bvdym"]
-_data = [Vector2(0, 0.104477644), 0.0, -0.24842447, 0, 0, Vector2(1, 0), -0.5656102, 0.0, 0, 0]
-point_count = 2
+_data = [Vector2(0, 0.118704975), 0.0, -0.24842447, 0, 0, Vector2(0.677356, 0.118704975), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.5656102, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_tlf17"]
 curve = SubResource("Curve_bvdym")
 
 [sub_resource type="Gradient" id="Gradient_vrygm"]
-offsets = PackedFloat32Array(0.2932862, 0.7191781)
-colors = PackedColorArray(1, 1, 1, 1, 1, 0.5019608, 0, 1)
+offsets = PackedFloat32Array(0.2932862, 0.7191781, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.5019608, 0, 1, 1, 0.5294118, 0, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_dobon"]
 gradient = SubResource("Gradient_vrygm")
 
 [sub_resource type="Curve" id="Curve_l34xr"]
 _limits = [1.0, 50.0, 0.0, 1.0]
-_data = [Vector2(0, 1.7313423), 0.0, 25.231342, 0, 0, Vector2(1, 30.741293), 28.016764, 0.0, 0, 0]
+_data = [Vector2(0, 1.7313423), 0.0, 25.231342, 0, 0, Vector2(1, 34.741), 28.016764, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_s0fa0"]
@@ -891,6 +897,11 @@ offset = Vector2(1, -15)
 
 [node name="BattleFrameText" parent="." unique_id=638351971 node_paths=PackedStringArray("master") instance=ExtResource("18_tlf17")]
 layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
 master = NodePath("..")
 
 [node name="Soul" parent="." unique_id=172666121 node_paths=PackedStringArray("game") instance=ExtResource("22_5v8vk")]
@@ -1103,6 +1114,7 @@ process_material = SubResource("ParticleProcessMaterial_htemk")
 
 [node name="GPUParticles2D2" type="GPUParticles2D" parent="bg" unique_id=1546560015]
 visible = false
+material = SubResource("CanvasItemMaterial_xsffk")
 position = Vector2(320, 150)
 amount = 24
 texture = ExtResource("40_dobon")
@@ -1113,6 +1125,7 @@ process_material = SubResource("ParticleProcessMaterial_8m7n8")
 
 [node name="GPUParticles2D3" type="GPUParticles2D" parent="bg" unique_id=1089666831]
 visible = false
+material = SubResource("CanvasItemMaterial_x4n3x")
 position = Vector2(320, 150)
 amount = 12
 texture = ExtResource("40_dobon")

@@ -50,11 +50,13 @@ func play(stream: AudioStream, volume_db: float = DEFAULT_VOLUME_DB, fade: float
 	_kill_fade()
 	_player.stream = stream
 	_player.volume_db = MUTE_DB if fade > 0.0 else volume_db
+	
 	_player.play()
 	_volume_db = volume_db
 	_loop = loop
 	_fade_volume(volume_db, fade)
 	started.emit(stream)
+
 
 ## 停止播放，可选淡出（秒）。
 func stop(fade: float = DEFAULT_FADE) -> void:

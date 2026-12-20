@@ -51,6 +51,8 @@ enum Choice{
 @export var attack_bar: AttackBar
 @export var battle_frame_text:BattleFrameText
 @export var battle_frame_border: BattleFrameBorder
+@export var shield_1:Area2D
+@export var green_area: Node2D
 ## 每个敌人的立绘，下标 = 敌人下标（和 dialog_director.panels、battle_data.enemys 对齐）
 @export var enemy_illustrations: Array[EnemyIllustration] = []
 ## 敌人死亡时立绘淡出的时长（0 = 立刻消失）
@@ -68,6 +70,7 @@ enum Choice{
 @export var bullet_player: AudioStreamPlayer
 @export var enemy_dead_player: AudioStreamPlayer
 @export var snd_heal: AudioStreamPlayer
+@export var snd_bell: AudioStreamPlayer
 
 ## 主立绘（第一个），Boss 关卡的老代码直接用这个
 var enemy_illustration: EnemyIllustration:
@@ -132,6 +135,9 @@ func _ready() -> void:
 	player_status.player_status=battle_data.player_status
 	player_status.init()
 	battle_frame_text.hide_all()
+	shield_1.monitorable=false
+	shield_1.monitoring=false
+	green_area.hide()
 	if !autostart:
 		action_start()
 	else:
@@ -226,6 +232,10 @@ func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
 	if mgr:
 		mgr.queue_free()
 	soul.hide()
+
+	shield_1.monitorable=false
+	shield_1.monitoring=false
+	green_area.hide()
 	
 	_display_button()
 	
@@ -677,7 +687,15 @@ func set_battleframe_polygon_trans(polygon:PackedVector2Array=[Vector2(28.0,288.
 			set_battleframe_polygon(points)
 		await get_tree().physics_frame
 	set_battleframe_polygon(polygon)
-	
+
+func enter_green_soul() -> void:
+	await set_battleframe_polygon_trans([SCREEN_CENTER+Vector2(-44,-44),SCREEN_CENTER+Vector2(44,-44),SCREEN_CENTER+Vector2(44,44),SCREEN_CENTER+Vector2(-44,44)],0.5)
+	soul.position=SCREEN_CENTER
+	shield_1.monitorable=true
+	shield_1.monitoring=true
+	green_area.show()
+	soul.change_type(Soul.Type.GREEN)
+
 func play_bullet_sound(stream: AudioStream, from_offset: float = 0, volume_db: float = 0, pitch_scale: float = 1.0):
 	if bullet_player == null or stream == null:
 		return

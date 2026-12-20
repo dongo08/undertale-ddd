@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dmaqn1rcjp3op"]
+
+[ext_resource type="Script" uid="uid://dyqn5j6xigfuo" path="res://scene/battle/soul/soul_bullet.gd" id="1_btila"]
+[ext_resource type="Texture2D" uid="uid://bn6opku8b83tt" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heartbullet_1.png" id="2_srx0q"]
+[ext_resource type="AudioStream" uid="uid://tixwj6l4dgs3" path="res://assets/sounds/UI/soul/snd_mtt_burst.wav" id="3_srx0q"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lgenn"]
+radius = 5.0
+height = 18.0
+
+[node name="SoulBullet" type="Area2D" unique_id=26230802 node_paths=PackedStringArray("sprite", "snd_hit1")]
+collision_layer = 2
+collision_mask = 4
+script = ExtResource("1_btila")
+speed = 500.0
+sprite = NodePath("Sprite2D")
+snd_hit1 = NodePath("SndMttBurst")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=335135538]
+position = Vector2(0, -3.5)
+texture = ExtResource("2_srx0q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=777054699]
+position = Vector2(0, -3.5)
+shape = SubResource("CapsuleShape2D_lgenn")
+
+[node name="SndMttBurst" type="AudioStreamPlayer" parent="." unique_id=920914690]
+stream = ExtResource("3_srx0q")
+volume_db = -6.0
+bus = &"Sounds"

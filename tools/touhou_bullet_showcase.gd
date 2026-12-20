@@ -11,8 +11,8 @@ extends Node2D
 ## 的时候直接跑（比如刚加完脚本），所以用 load() + get_script_constant_map()
 ## 读枚举，顺便还能校验运行期真正挂上的 AtlasTexture 区域。
 
-const BULLET := preload("res://scene/battle/touhou_bullet/touhou_bullet.tscn")
-const SCRIPT_PATH := "res://scene/battle/touhou_bullet/touhou_bullet.gd"
+const BULLET := preload("res://scene/battle/bullets/touhou_bullet/touhou_bullet.tscn")
+const SCRIPT_PATH := "res://scene/battle/bullets/touhou_bullet/touhou_bullet.gd"
 const SHEET1 := preload("res://assets/sprites/UI/battle_screen/bullet/bullet1.png")
 const SHEET2 := preload("res://assets/sprites/UI/battle_screen/bullet/bullet2.png")
 const SHEET3 := preload("res://assets/sprites/UI/battle_screen/bullet/bullet3.png")
@@ -61,7 +61,7 @@ func _smoke_test_new() -> void:
 		bullet.collision_layer,
 		bullet.collision_mask,
 		float(bullet.get_hitbox_radius()),
-		bullet.can_destory,
+		bullet.hit_destory,
 		sprite != null and sprite.texture != null,
 		shape != null and shape.shape is CircleShape2D,
 	])
@@ -85,11 +85,10 @@ func _build() -> void:
 			bullet.kind = kinds[kind_name]
 			bullet.variant = variants[variant_key]
 			bullet.position = center
-			bullet.direction = Vector2.ZERO
-			bullet.speed = 0.0
+			bullet.speed=0
 			bullet.autofree = false
 			bullet.lifetime = 100000.0
-			bullet.can_destory = false
+			bullet.hit_destory = false
 			bullet.z_index = 1
 			add_child(bullet)
 

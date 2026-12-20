@@ -8,8 +8,8 @@ uniform vec2 mask_vignette_center = vec2(0.5,0.3);
 
 // From https://godotshaders.com/snippet/random-value/
 float random (vec2 uv) {
-    return fract(sin(dot(uv.xy,
-        vec2(12.9898,78.233))) * 43758.5453123);
+	return fract(sin(dot(uv.xy,
+		vec2(12.9898,78.233))) * 43758.5453123);
 }
 
 void vertex() {

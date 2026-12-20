@@ -12,7 +12,9 @@ enum Type{
 @export var lifetime:float=16
 @export var type:Type
 @export var autofree:bool=true
-@export var can_destory:bool=false
+@export var bomb_destory:bool=true
+@export var hit_destory:bool=false
+var is_shielded:bool=false
 var manager: BaseEnemyTurnManager
 
 func _physics_process(delta: float) -> void:
@@ -25,7 +27,7 @@ func _physics_process(delta: float) -> void:
 			if i is Sprite2D:
 				texture=i
 				break
-		if texture and !(Rect2(position+texture.get_rect().position,texture.get_rect().size)).intersects(manager.get_visible_rect()):
+		if texture and !(Rect2(position+texture.get_rect().position,texture.get_rect().size)).intersects(get_visible_rect()):
 			clear()
 
 func disable_collision():
@@ -47,3 +49,8 @@ func clear():
 	if manager:
 		manager.bullets.erase(self)
 	queue_free()
+	
+func get_visible_rect()->Rect2:
+	if manager:
+		return manager.get_visible_rect()
+	return Rect2(0,0,640,480)

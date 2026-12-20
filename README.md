@@ -2,19 +2,28 @@
 
 > 这是一个由神秘 dongo08 花几天时间做出来的 Undertale DDD 同人游戏。
 
-用 **Godot 4.7** 写的 Undertale DDD 同人战斗 Demo：Undertale 的回合制战斗、东方 Project 风格的弹幕、
+用 **Godot 4.8** 写的 Undertale DDD 同人战斗 Demo：Undertale 的回合制战斗、东方 Project 风格的弹幕、
 多敌人对话，以及一套**逐物理帧可复现的录像回放**。
 
 比起一部完整的剧情游戏，它更像一套能跑、能改、能自测的战斗框架 —— 目前装了两章 Boss 战：
 
 | 章节 | 场景 | 内容 | 状态 |
 | --- | --- | --- | --- |
-| 第 0 章 · Eanaro | `scene/battle/levels/level0_vibe/eanaro_battle.tscn` | 开场 + 五回合教程（白弹幕 → 蓝 → 橙 → 重力 → 紫魂）+ 结局 | 可玩，但主菜单暂时没有入口 |
+| 第 0 章 · Eanaro | `scene/battle/levels/level0/level0.tscn` | 七回合教程：白弹 → 蓝弹 → 橙弹 → 蓝魂重力 → 绿魂盾反 → 紫魂三线 → 黄魂射击 | 重做中：主菜单没有入口，也还没做结局 |
 | 第 1 章 · Toriel | `scene/battle/levels/level1/level1_sub_battle.tscn` → `level1.tscn` | 遭遇演出 + 10 个弹幕回合 + 最后一轮「饶恕」与结局 | 主菜单 **Start** 进入 |
 | 第 2 章 | `scene/battle/levels/level2/level2.tscn` | 只有场景骨架和 BGM | 占位 |
 
 逻辑分辨率 **640×480**，窗口默认 1280×960（2 倍）；拉伸方式是 `canvas_items + expand`，
 窗口比例变了画面也不会变形，多出来的区域直接变成额外可视范围。
+
+## 截图
+
+| | |
+| --- | --- |
+| ![第 0 章战斗界面](screenshots/battle.jpg)<br>第 0 章 · 战斗界面 | ![蓝魂重力](screenshots/blue_gravity.jpg)<br>蓝魂重力：按住 ↑ 跳过弹墙 |
+| ![绿魂护盾](screenshots/green_shield.jpg)<br>绿魂：←→ 转盾，把子弹原路弹回去 | ![紫魂](screenshots/purple.jpg)<br>紫魂：三条弦，←→ 沿线走，↑↓ 换线 |
+| ![黄魂射击](screenshots/yellow.jpg)<br>黄魂：按 Z 发射灵魂子弹 | ![蓝弹](screenshots/blue_bullets.jpg)<br>蓝弹：静止不动才不会受伤 |
+| ![橙弹](screenshots/orange.jpg)<br>橙弹：保持移动才不会受伤 | ![东方弹幕](screenshots/touhou_bullets.jpg)<br>东方弹幕：17 种弹型 × 黑白 |
 
 ## 已经做了什么
 
@@ -27,11 +36,12 @@
 
 **灵魂与弹幕**
 
-- 五种灵魂形态：红（普通）、蓝（重力 + 跳跃）、绿 / 黄（预留）、紫（三条平行弦，沿线移动 + 换线）
+- 五种灵魂全部实装：红（普通）、蓝（重力 + 跳跃）、绿（左右转盾，反弹子弹）、黄（按 Z 发射灵魂子弹）、紫（三条平行弦，沿线移动 + 换线）
 - 蓝 / 橙弹规则：蓝色弹幕「移动时受伤」，橙色弹幕「站着不动受伤」，红色弹幕直接秒杀
 - 基础弹幕：直线 `NormalBullet`、正弦 `SineBullet`，以及扇形 / 环形 / 定点生成等管理器快捷方法
-- 东方风 `TouhouBullet`：17 种弹型（点弹、环玉、米弹、小玉、链弹、针弹、中玉、火弹、剑弹、大玉、札弹、铳弹、小星弹、大星弹、椭弹、蝶弹、光玉）× 黑白两版，每种弹型按原作数据配判定半径
-- 蓝魂重力、紫魂弦、慢速效果、镜头震动、战斗框多边形变形
+- 东方风 `TouhouBullet`：17 种弹型（点弹、环玉、米弹、小玉、链弹、针弹、中玉、火弹、剑弹、大玉、札弹、铳弹、小星弹、大星弹、椭弹、蝶弹、光玉）× 黑白两版，每种弹型按原作数据配判定半径；第 0 章已经用它出弹
+- 灵魂子弹 `SoulBullet` + 可破坏弹 `BreakableBullet`（黄魂打掉）；护盾 `SoulShield`（绿魂反弹）
+- 蓝魂重力、绿魂盾、紫魂弦、黄魂射击、慢速效果、镜头震动、战斗框多边形变形
 
 **叙事与表现**
 
@@ -64,23 +74,23 @@
 
 ### 环境
 
-- **Godot 4.7 stable**（`project.godot` 的 `config/features` 写的就是 `4.7`）
+- **Godot 4.8 stable**（`project.godot` 的 `config/features` 写的就是 `4.8`）
 - 渲染器：Mobile，2D 开启 HDR（`viewport/hdr_2d=true`），纹理过滤为最近邻（像素风）
 - 桌面导出只需要标准导出模板；Android 导出需要自备 Android SDK / JDK
 
 ### 编辑器
 
-用 Godot 4.7 打开 `project.godot`，等首次导入完成，`F5` 运行。主场景就是
+用 Godot 4.8 打开 `project.godot`，等首次导入完成，`F5` 运行。主场景就是
 `scene/UI/main_menu/main_menu.tscn`，没有额外的包装场景。
 
 ### 命令行
 
 ```powershell
 # 直接跑
-& "E:\game_program\Godot\Godot_v4.7-stable_win64_console.exe" --path .
+& "E:\game_program\Godot\Godot_v4.8-stable_win64_console.exe" --path .
 
 # 无头跑自测（不弹窗口）
-& "E:\game_program\Godot\Godot_v4.7-stable_win64_console.exe" --headless --path . res://tools/DeterminismTest.tscn
+& "E:\game_program\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tools/DeterminismTest.tscn
 ```
 
 ### 导出
@@ -101,12 +111,12 @@
 undertale-ddd/
 ├─ project.godot              # 分辨率、输入映射、autoload、物理 / 渲染设置
 ├─ scene/
-│  ├─ battle/                 # 战斗通用场景：battle / sub_battle / soul / 战斗框 / 按钮
-│  │  └─ levels/              # 各章节：level0 / level0_vibe / level1 / level2 / test
+│  ├─ battle/                 # 战斗通用场景：battle / sub_battle / soul / bullets / 战斗框 / 按钮
+│  │  └─ levels/              # 各章节：level0 / level1 / level2 / test
 │  ├─ UI/                     # 主菜单、Game Over、选敌界面原型
 │  └─ effect/                 # 爆炸、血液、死亡、随机扰动
 ├─ scripts/
-│  ├─ battle/                 # BattleData / EnemyStatus / 回合管理器 / 子弹
+│  ├─ battle/                 # BattleData / EnemyStatus / 回合管理器 / 子弹（含可破坏弹）
 │  ├─ replay/                 # BattleClock / BattleInput / BattleRNG / BattleReplay
 │  ├─ dialog/                 # 对话资源 + DialogDirector
 │  ├─ player/                 # 玩家状态、道具
@@ -116,7 +126,7 @@ undertale-ddd/
 ├─ resource/                  # 战斗数据 .tres、表情表、道具
 ├─ assets/                    # 音频 / 字体 / 音效 / 贴图 / 翻译
 ├─ tools/                     # 自测场景 + 截屏工具（.tscn 直接 F6 跑）
-├─ screenshots/               # README 用的截图（从 docs/ 压出来的 900px 版本）
+├─ screenshots/               # README 用的 900px 截图
 ├─ docs/                      # 设计笔记与截图（本机未提交，见文末）
 ├─ UndertaleAssets/           # 原版 Undertale 素材参考（未提交）
 ├─ UnpackedDDD/               # 用 UndertaleModTool 解包的 DDD 资源（未提交）
@@ -249,9 +259,12 @@ EnemyRoundSet
 
 ```text
 BaseBullet（Area2D）
-├─ NormalBullet   直线
-├─ SineBullet     正弦
-└─ TouhouBullet   东方风，17 种弹型 × 黑白
+├─ NormalBullet           直线
+├─ SineBullet             正弦
+├─ TouhouBullet           东方风，17 种弹型 × 黑白
+│  └─ TouhouNormalBullet  直线飞行的东方弹
+└─ BreakableBullet        能被 SoulBullet 打掉
+   └─ BreakableNormalBullet
 ```
 
 每轮弹幕写成一个 `BaseEnemyTurnManager` 子类，`start()` 里用管理器提供的快捷方法出弹：
@@ -261,17 +274,33 @@ BaseBullet（Area2D）
 | `wait(t)` | 等 t 秒（换算成物理帧） |
 | `ramp_property(prop, from, to, seconds)` | 按 tick 线性插值一个属性 |
 | `get_soul_pos()` / `get_frame_rect()` / `get_frame_center()` | 灵魂位置、战斗框范围 |
-| `move_soul(pos)` / `set_soul_mode(Type)` / `set_soul_gravity(dir)` / `lock_soul(bool)` | 控制灵魂 |
+| `move_soul(pos)` / `set_soul_mode(Type, fx)` / `set_soul_gravity(dir)` / `lock_soul(bool)` | 控制灵魂 |
 | `spawn_base_bullet(pos, dir, speed, lifetime)` | 生成一发基础弹 |
+| `spawn_touhou_bullet(kind, variant, pos, dir, speed, damage, type)` | 生成一发东方弹（`TouhouBullet`） |
 | `spawn_bullet_packed(scene)` | 生成任意子弹场景 |
 | `spawn_bullet_fan(origin, dir, spread, count, speed, even)` | 扇形 |
 | `spawn_bullet_circle(center, count, speed, scale, offset_angle)` | 环形 |
 | `set_battleframe_polygon(poly)` / `set_battleframe_polygon_trans(poly, duration)` | 战斗框变形（碰撞框逐 tick 插值） |
 | `play_sound(stream)` / `self_play_sound(stream)` | 音效 |
 | `create_explode_effect(pos, scale)` / `shake_camera(strength, seconds)` | 特效 / 震屏 |
+| `enter_green_soul()` / `enter_purple_soul(center, angle, offsets, min_along, max_along)` | 切换绿魂 / 紫魂（绿魂缩战斗框，紫魂自动画弦） |
 
 子弹的 `type` 决定判定：`NORMAL` 普通、`BLUE` 移动时受伤、`ORANGE` 静止时受伤、`RED` 秒杀。
+`hit_destory` 为 true 的子弹会在「真正命中」时销毁（普通弹一碰就碎；蓝弹只在你移动时、橙弹只在你静止时），
+不命中就穿过去；`is_shielded` 标记防止同一发弹被护盾反复弹。
 命中判定在 `Soul/HitBox` 里做，子弹只负责自己的碰撞形状和生存时间。
+
+灵魂在 `scene/battle/soul/soul.gd`，五种形态都已经能玩：
+
+| 灵魂 | 操作 | 入口 |
+| --- | --- | --- |
+| 红 | 自由移动，按住 X / Shift 慢速 | 默认 |
+| 蓝 | 重力 + 跳跃（按住上方向键） | `set_soul_mode(Soul.Type.BLUE)` + `set_soul_gravity(...)` |
+| 绿 | 灵魂固定在中间，←→ 旋转护盾；护盾把飞来的子弹原路弹回去 | `enter_green_soul()`（战斗框缩成方形） |
+| 紫 | ←→ 沿弦走，↑↓ 换线；不能斜着走 | `enter_purple_soul(center, angle_deg, offsets, min_along, max_along)` |
+| 黄 | 正常移动，按 Z 发射 `SoulBullet`；打掉 `BreakableBullet` | `set_soul_mode(Soul.Type.YELLOW)`，方向由 `Soul.yellow_dir` 决定 |
+
+`Soul.change_type()` 会播放换魂音效 / 粒子并按类型换贴图（素材在 `assets/sprites/UI/battle_screen/SOUL/heart/`）。
 
 ### 7. 对话
 
@@ -326,8 +355,8 @@ func start() -> void:
 ### 加一个敌人 / 章节
 
 1. 复制 `scene/battle/levels/level2/level2.tscn`（空壳）或 `scene/battle/battle.tscn` 当骨架，根节点脚本 `extends BattleManager`；
-2. 准备 `BattleData`：`PlayerStatus`、`EnemyStatus`、若干 `EnemyRoundSet`。可以像第 0 章那样直接在代码里 new
-   （见 `level_0.gd` 的 `_build_battle_data()`），也可以在编辑器里存成 `.tres`（见 `resource/battle_data/level1.tres`）；
+2. 准备 `BattleData`：`PlayerStatus`、`EnemyStatus`、若干 `EnemyRoundSet`。第 0 / 1 章都是存成 `.tres` 的
+   （`resource/battle_data/level0.tres`、`level1.tres`）；也可以在代码里 `BattleData.new()` 拼；
 3. 关卡 `_ready()` 里按顺序调：
 
 ```gdscript
@@ -377,18 +406,19 @@ line.enemy_index = 0
 | `TouchControlsSim.tscn` | 无头合成触摸事件，验摇杆 / 双指功能键 |
 | `PortraitTest.tscn` | 立绘拆图、`AnimatedTexture` 每实例独立 |
 | `TouhouBulletShowcase.tscn` | 所有弹型 × 黑白的展示图 + 判定圈 |
-| `Level0Shot.tscn` / `EanaroShot.tscn` | 第 0 章各回合截图 |
 | `ReplayListProbe.tscn` | 量 `list_replays()` 和读档耗时（坏档保护） |
 
 ```powershell
-& "E:\game_program\Godot\Godot_v4.7-stable_win64_console.exe" --headless --path . res://tools/SceneCheck.tscn
+& "E:\game_program\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tools/SceneCheck.tscn
 ```
 
 ## 已知问题 / TODO
 
 - **第 2 章没做**：`level2.tscn` 只有战斗骨架和 BGM，没有 `BattleData`。
-- **第 0 章没有菜单入口**：`main_menu.gd` 里还留着 `_on_eanaro_label_pressed()`，但那个按钮已经不在场景里了；
-  现在要玩第 0 章得直接 F6 跑 `eanaro_battle.tscn`。
+- **第 0 章教程还在重做**：7 个回合已经能跑，但还没有结局，最后一轮结束后会停在最后一轮反复；
+  主菜单里也还没有 Eanaro 的按钮（`_on_eanaro_label_pressed()` 在，但节点不在场景里），现在要玩得直接 F6 跑
+  `scene/battle/levels/level0/level0.tscn`。
+- **第 0 章的调试 UI 还开着**：右上角「回合 / 应用」那个 `ScreenLayer/debug`，发布前要隐藏。
 - **主菜单的 `Practice` 其实是切难度**：按一次 `Global.difficulty` 循环 +1，只在控制台打印，界面上看不到当前难度。
   `Settings` 是空实现。
 - **`Replay` 直接播列表第一份**：`list_replays()[0]`，回放目录为空时会报错；选档界面还没做。
@@ -397,8 +427,8 @@ line.enemy_index = 0
 - **回放校验覆盖得不多**：`checksum` 只算「回合数 / 玩家 HP / 灵魂坐标 / 已播 tick」，
   弹幕状态不在里面；录制中途按 F5 存的档 `checksum=0`，直接跳过校验；`gameplay hash` 还是占位。
 - 翻译只做了 zh / en 两份，而且只覆盖了一部分文本；切换语言目前要在 `Global._ready()` 里手动改。
-- `docs/`、`UndertaleAssets/`、`UnpackedDDD/`、`scene/UI/fight_selection/`、`level0_vibe/` 现在都被工作区的 `.gitignore` 忽略，
-  所以克隆仓库后第 0 章和这些文档是不存在的；README 的截图另存在 `screenshots/`，不依赖它们。
+- `docs/`、`UndertaleAssets/`、`UnpackedDDD/`、`scene/UI/fight_selection/`，以及旧教程 `level0_vibe/` 仍被工作区 `.gitignore` 忽略；
+  新第 0 章在 `level0/` 下，不受影响。README 的截图另存在 `screenshots/`，不依赖它们。
 - 旧回放不保证跨版本可看：改了 `BattleInput.ACTIONS` 位序、伤害公式或弹幕逻辑，旧档就会跑歪。
 
 ## 素材与版权

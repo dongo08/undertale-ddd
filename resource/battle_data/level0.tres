@@ -1,0 +1,187 @@
+[gd_resource type="Resource" script_class="BattleData" format=3 uid="uid://cqtu5qeryte2w"]
+
+[ext_resource type="Script" uid="uid://bow5y3q3seleq" path="res://scripts/battle/enemy_status.gd" id="1_8egba"]
+[ext_resource type="Script" uid="uid://dqix82jx8ed6c" path="res://scripts/battle/enemy_act.gd" id="2_4t8cx"]
+[ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="3_fq4ab"]
+[ext_resource type="Script" uid="uid://bgsmn2fvofrpt" path="res://scripts/player/player_status.gd" id="8_63wdv"]
+[ext_resource type="Script" uid="uid://ciq2r0dd5e2fx" path="res://scripts/battle/enemy_round_set.gd" id="9_uvjlm"]
+[ext_resource type="Script" uid="uid://bk7lyrbkni0wr" path="res://scripts/dialog/base_dialog.gd" id="10_g6hmu"]
+[ext_resource type="Script" uid="uid://dk2n5s3bsfj8e" path="res://scripts/battle/levels/level0/round_0.gd" id="11_rc86j"]
+[ext_resource type="Script" uid="uid://b7qn7furvgnf2" path="res://scripts/battle/levels/level0/round_1.gd" id="12_8egba"]
+[ext_resource type="Script" uid="uid://clqpxtf2efrxk" path="res://scripts/battle/levels/level0/round_2.gd" id="13_8egba"]
+[ext_resource type="Script" uid="uid://dwlnop5a37ptg" path="res://scripts/battle/levels/level0/round_3.gd" id="14_pmgv8"]
+[ext_resource type="Script" uid="uid://b6innblij3fdk" path="res://scripts/battle/battle_data.gd" id="15_2284y"]
+[ext_resource type="Script" uid="uid://co2flur3bgi8p" path="res://scripts/battle/levels/level0/round_4.gd" id="15_getph"]
+[ext_resource type="Script" uid="uid://de0ugp7e6hqn6" path="res://scripts/battle/levels/level0/round_5.gd" id="16_ksas3"]
+[ext_resource type="Script" uid="uid://cc272e7v531nx" path="res://scripts/battle/levels/level0/round_6.gd" id="17_l1tbl"]
+
+[sub_resource type="Resource" id="Resource_miks1"]
+resource_local_to_scene = true
+script = ExtResource("1_8egba")
+id = "EANARO"
+max_hp = 20000.0
+hp = 20000.0
+descriptive_attack = "???"
+descriptive_defense = "???"
+description = "一个来帮助你的系统程序（？）"
+invincible = true
+metadata/_custom_type_script = "uid://bow5y3q3seleq"
+
+[sub_resource type="Resource" id="Resource_g88ds"]
+resource_local_to_scene = true
+script = ExtResource("8_63wdv")
+attack = 1100.0
+metadata/_custom_type_script = "uid://bgsmn2fvofrpt"
+
+[sub_resource type="Resource" id="Resource_v6wlq"]
+script = ExtResource("10_g6hmu")
+content = "* 开始了。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_occno"]
+script = ExtResource("10_g6hmu")
+content = "说说怎么生存吧。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_6ncp0"]
+script = ExtResource("10_g6hmu")
+content = "如果有攻击来，就躲开。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_i3ion"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_occno"), SubResource("Resource_6ncp0")])
+battleframe_text = SubResource("Resource_v6wlq")
+normal = ExtResource("11_rc86j")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_dfgbn"]
+script = ExtResource("10_g6hmu")
+content = "* 光害得你眼睛刺痛。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_hk05n"]
+script = ExtResource("10_g6hmu")
+content = "如果有蓝色攻击靠近，就不要动。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_ivfpn"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_hk05n")])
+battleframe_text = SubResource("Resource_dfgbn")
+normal = ExtResource("12_8egba")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_hq0h4"]
+script = ExtResource("10_g6hmu")
+content = "* 闻起来像 0 和 1 。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_resvl"]
+script = ExtResource("10_g6hmu")
+content = "如果有橙色攻击靠近，那就保持移动。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_vak8k"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_resvl")])
+battleframe_text = SubResource("Resource_hq0h4")
+normal = ExtResource("13_8egba")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_j2st4"]
+script = ExtResource("10_g6hmu")
+content = "* 你现在奇怪地做得很好。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_uhwnn"]
+script = ExtResource("10_g6hmu")
+content = "咱们来讨论一下灵魂模式吧。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_g22yc"]
+script = ExtResource("10_g6hmu")
+content = "如果你的灵魂是蓝色，那么他将会受到重力的影响。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_4kav6"]
+script = ExtResource("10_g6hmu")
+content = "这种时候，按住[color=red][上方向键][/color]就能跳跃。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_sev40"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_uhwnn"), SubResource("Resource_g22yc"), SubResource("Resource_4kav6")])
+battleframe_text = SubResource("Resource_j2st4")
+normal = ExtResource("14_pmgv8")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_vypy4"]
+script = ExtResource("10_g6hmu")
+content = "* 你开始掌握窍门了。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_qyqro"]
+script = ExtResource("10_g6hmu")
+content = "如果你的灵魂是绿色，   
+你会得到一个盾来阻挡攻击。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_qfwml"]
+script = ExtResource("10_g6hmu")
+content = "按住[color=red][左方向键][/color]或[color=red][右方向键][/color]来改变角度。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_7ii82"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_qyqro"), SubResource("Resource_qfwml")])
+battleframe_text = SubResource("Resource_vypy4")
+normal = ExtResource("15_getph")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_i6qnj"]
+script = ExtResource("10_g6hmu")
+content = "* 你想知道你是怎么变得一无所知的。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_f7wjb"]
+script = ExtResource("10_g6hmu")
+content = "如果你的灵魂是紫色，你的移动会被限制在一条线上。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_42hsi"]
+script = ExtResource("10_g6hmu")
+content = "点按[color=red][上方向键][/color]或[color=red][下方向键][/color]来换线。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_5u0oh"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_f7wjb"), SubResource("Resource_42hsi")])
+battleframe_text = SubResource("Resource_i6qnj")
+normal = ExtResource("16_ksas3")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_mqhb7"]
+script = ExtResource("10_g6hmu")
+content = "如果你的灵魂是黄色，你会获得发射子弹的能力。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_bpr1e"]
+script = ExtResource("10_g6hmu")
+content = "按[color=red][z][/color]来射击。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_ra4pj"]
+script = ExtResource("9_uvjlm")
+dialog_list = Array[ExtResource("10_g6hmu")]([SubResource("Resource_mqhb7"), SubResource("Resource_bpr1e")])
+battleframe_text = SubResource("Resource_i6qnj")
+normal = ExtResource("17_l1tbl")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("15_2284y")
+player_status = SubResource("Resource_g88ds")
+enemys = Array[ExtResource("1_8egba")]([SubResource("Resource_miks1")])
+rounds = Array[ExtResource("9_uvjlm")]([SubResource("Resource_i3ion"), SubResource("Resource_ivfpn"), SubResource("Resource_vak8k"), SubResource("Resource_sev40"), SubResource("Resource_7ii82"), SubResource("Resource_5u0oh"), SubResource("Resource_ra4pj")])
+metadata/_custom_type_script = "uid://b6innblij3fdk"

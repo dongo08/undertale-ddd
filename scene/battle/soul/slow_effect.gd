@@ -8,6 +8,7 @@ var slow_tween:Tween
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	show()
 	slow_effect.modulate=Color(1,1,1,0)
 	slow_effect_2.modulate=Color(1,1,1,0)
 

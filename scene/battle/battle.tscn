@@ -19,9 +19,14 @@
 [ext_resource type="PackedScene" uid="uid://b5ry1mecij7jb" path="res://scene/battle/battle_frame/attack_bar.tscn" id="13_qxgud"]
 [ext_resource type="AudioStream" uid="uid://bxr8labkw3e11" path="res://assets/sounds/UI/menu/snd_squeak.wav" id="13_rcqy1"]
 [ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="14_qyclh"]
+[ext_resource type="Texture2D" uid="uid://c31jdjfibookt" path="res://assets/sprites/UI/battle_screen/SOUL/spr_arena.png" id="15_qq7g6"]
+[ext_resource type="Script" uid="uid://bno7omj877oh3" path="res://scene/battle/soul/shield.gd" id="16_6bxan"]
+[ext_resource type="Texture2D" uid="uid://cvf2p2lfiuwxj" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_0.png" id="17_yq0ll"]
+[ext_resource type="Texture2D" uid="uid://dxngs3qfjrx7q" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_1.png" id="18_d5ogq"]
 [ext_resource type="AudioStream" uid="uid://d358vjelxwsit" path="res://assets/sounds/battle/snd_vaporized.wav" id="23_qxgud"]
 [ext_resource type="AudioStream" uid="uid://dnmmmmckfe2ai" path="res://assets/sounds/UI/soul/snd_heal_c.wav" id="24_j2v24"]
 [ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="26_1ba6n"]
+[ext_resource type="AudioStream" uid="uid://e53c5hhn7q4d" path="res://assets/sounds/UI/soul/snd_bell.wav" id="29_6bxan"]
 [ext_resource type="AudioStream" uid="uid://b0exrudoitwdv" path="res://assets/sounds/UI/text/SND_TXT1.wav" id="32_sev40"]
 [ext_resource type="Script" uid="uid://q80gar0bkm78" path="res://scripts/typewriter_label.gd" id="50_typewriter"]
 [ext_resource type="Resource" uid="uid://lh6a343ubet8" path="res://resource/portraits/eanaro_expressions.tres" id="51_eanaroexpr"]
@@ -37,13 +42,40 @@ texture_margin_top = 16.0
 texture_margin_right = 16.0
 texture_margin_bottom = 16.0
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_wp3yk"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4k3pe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_yq0ll")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_d5ogq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_yq0ll")
+}],
+"loop": 0,
+"name": &"shield",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_288au"]
+size = Vector2(60, 6)
+
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
 
 [sub_resource type="Environment" id="Environment_u0ya7"]
 background_mode = 3
 glow_enabled = true
 
-[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("squeak_player", "select_player", "fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "dialog_director", "bullet_player", "enemy_dead_player", "snd_heal", "button_container", "player_status", "enemy_illustrations")]
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "shield_1", "green_area", "dialog_director", "button_container", "player_status", "squeak_player", "select_player", "bullet_player", "enemy_dead_player", "snd_heal", "snd_bell")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,8 +84,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_14cdr")
 script = ExtResource("1_74lao")
-squeak_player = NodePath("Audio/SqueakPlayer")
-select_player = NodePath("Audio/SelectPlayer")
 battle_data = ExtResource("2_288au")
 fight_button = NodePath("buttons/FightButton")
 act_button = NodePath("buttons/ActButton")
@@ -63,16 +93,25 @@ soul = NodePath("Soul")
 attack_bar = NodePath("BattleFrame/Attack")
 battle_frame_text = NodePath("BattleFrameText")
 battle_frame_border = NodePath("BattleFrame/FrameBorder")
+shield_1 = NodePath("BattleFrame/GreenArea/Shield")
+green_area = NodePath("BattleFrame/GreenArea")
 dialog_director = NodePath("DialogDirector")
+button_container = NodePath("buttons")
+player_status = NodePath("ScreenLayer/player_status")
+squeak_player = NodePath("Audio/SqueakPlayer")
+select_player = NodePath("Audio/SelectPlayer")
 bullet_player = NodePath("Audio/BulletPlayer")
 enemy_dead_player = NodePath("Audio/EnemyDead")
 snd_heal = NodePath("Audio/SndHealC")
-button_container = NodePath("buttons")
-player_status = NodePath("ScreenLayer/player_status")
-enemy_illustrations = [NodePath("Eanaro1"), NodePath("Eanaro2")]
+snd_bell = NodePath("Audio/SndBell")
 
 [node name="BattleFrameText" parent="." unique_id=638351971 node_paths=PackedStringArray("master") instance=ExtResource("5_qxgud")]
 layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
 master = NodePath("..")
 
 [node name="Eanaro1" type="Sprite2D" parent="." unique_id=1970804983 node_paths=PackedStringArray("dialog_source")]
@@ -148,7 +187,6 @@ position = Vector2(63, 324)
 game = NodePath("..")
 type = 1
 gravity = 1000.0
-jump_speed = 160.0
 
 [node name="BattleFrame" type="Node2D" parent="." unique_id=1053110815]
 z_index = 1
@@ -164,6 +202,28 @@ polygon = PackedVector2Array(28, 288, 612, 288, 612, 420, 28, 420)
 
 [node name="Attack" parent="BattleFrame" unique_id=1466610130 node_paths=PackedStringArray("master") instance=ExtResource("13_qxgud")]
 master = NodePath("../..")
+
+[node name="GreenArea" type="Node2D" parent="BattleFrame" unique_id=434819628]
+visible = false
+position = Vector2(320, 240)
+
+[node name="Anera" type="Sprite2D" parent="BattleFrame/GreenArea" unique_id=1870459682]
+material = SubResource("CanvasItemMaterial_wp3yk")
+texture = ExtResource("15_qq7g6")
+
+[node name="Shield" type="Area2D" parent="BattleFrame/GreenArea" unique_id=1912919333 node_paths=PackedStringArray("snd_bell")]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("16_6bxan")
+snd_bell = NodePath("../../../Audio/SndBell")
+
+[node name="SprShield0" type="AnimatedSprite2D" parent="BattleFrame/GreenArea/Shield" unique_id=1721979871]
+position = Vector2(0, -26)
+sprite_frames = SubResource("SpriteFrames_4k3pe")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BattleFrame/GreenArea/Shield" unique_id=621641497]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_288au")
 
 [node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
 layout_mode = 1
@@ -242,6 +302,10 @@ bus = &"Sounds"
 stream = ExtResource("23_qxgud")
 bus = &"Sounds"
 
+[node name="SndBell" type="AudioStreamPlayer" parent="Audio" unique_id=1553153985]
+stream = ExtResource("29_6bxan")
+bus = &"Sounds"
+
 [node name="Overlay" type="CanvasLayer" parent="." unique_id=1787545725]
 layer = 20
 follow_viewport_enabled = true
@@ -268,6 +332,7 @@ script = ExtResource("26_1ba6n")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2105276001]
 environment = SubResource("Environment_u0ya7")
 
+[connection signal="area_entered" from="BattleFrame/GreenArea/Shield" to="BattleFrame/GreenArea/Shield" method="_on_area_entered"]
 [connection signal="action_selected" from="buttons/FightButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/ItemButton" to="." method="_on_button_action_selected"]

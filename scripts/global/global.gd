@@ -12,12 +12,6 @@ var fade_layer:CanvasLayer
 #func _ready() -> void:
 	#TranslationServer.set_locale("en")
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("fullscreen"):
-		if get_tree().root.mode!=Window.MODE_FULLSCREEN:
-			get_tree().root.mode=Window.MODE_FULLSCREEN
-		else:
-			get_tree().root.mode=Window.MODE_WINDOWED
 
 func create_rand_update_effect(node:Node)->Node:
 	var rand_update=RAND_UPDATE.instantiate()
@@ -46,6 +40,7 @@ func change_scene_to_packed(scene:PackedScene,fade_duration:float=2,fade_color:C
 
 
 func _switch_after_fade(scene:PackedScene,fade:ColorRect,fade_duration:float) -> void:
+	print("changing scene -> %s" %scene.resource_path)
 	if !is_zero_approx(fade_duration) :
 		await BattleClock.wait_seconds(fade_duration/2.0)
 	get_tree().change_scene_to_packed(scene)

@@ -1,16 +1,21 @@
 [gd_scene format=3 uid="uid://cmyb810k6dw7d"]
 
 [ext_resource type="Script" uid="uid://but4ur02fb1sx" path="res://scene/battle/tools/enemy_round_test.gd" id="1_3uysb"]
-[ext_resource type="Script" uid="uid://ddyui65b8dqlk" path="res://scripts/battle/levels/level1/round2.gd" id="2_jepsn"]
+[ext_resource type="Script" uid="uid://co2flur3bgi8p" path="res://scripts/battle/levels/level0/round_4.gd" id="2_lgenn"]
 [ext_resource type="Script" uid="uid://bxxkmygk51k30" path="res://scene/battle/battle_frame/battle_frame_border.gd" id="3_ago2a"]
 [ext_resource type="PackedScene" uid="uid://b5ry1mecij7jb" path="res://scene/battle/battle_frame/attack_bar.tscn" id="4_mjwdl"]
 [ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="6_i8eta"]
 [ext_resource type="Script" uid="uid://bgsmn2fvofrpt" path="res://scripts/player/player_status.gd" id="7_jepsn"]
+[ext_resource type="Texture2D" uid="uid://c31jdjfibookt" path="res://assets/sprites/UI/battle_screen/SOUL/spr_arena.png" id="8_6haot"]
+[ext_resource type="Script" uid="uid://bno7omj877oh3" path="res://scene/battle/soul/shield.gd" id="9_tiox4"]
+[ext_resource type="Texture2D" uid="uid://cvf2p2lfiuwxj" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_0.png" id="10_6evwu"]
+[ext_resource type="Texture2D" uid="uid://dxngs3qfjrx7q" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_1.png" id="11_l3awm"]
 [ext_resource type="Shader" uid="uid://kfhbqc7xh34e" path="res://shader/beam_shockwave.gdshader" id="13_lgenn"]
 [ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="14_lgenn"]
 [ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="15_agd3p"]
 [ext_resource type="AudioStream" uid="uid://bxr8labkw3e11" path="res://assets/sounds/UI/menu/snd_squeak.wav" id="16_6evwu"]
 [ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="17_l3awm"]
+[ext_resource type="AudioStream" uid="uid://e53c5hhn7q4d" path="res://assets/sounds/UI/soul/snd_bell.wav" id="17_tiox4"]
 [ext_resource type="AudioStream" uid="uid://co1mrm3wris8w" path="res://assets/sounds/UI/text/SND_TXT2.wav" id="18_u5o5o"]
 [ext_resource type="AudioStream" uid="uid://b0exrudoitwdv" path="res://assets/sounds/UI/text/SND_TXT1.wav" id="19_gj1uw"]
 [ext_resource type="AudioStream" uid="uid://cebhob2kiur6x" path="res://assets/audio/battle/level1/[Undertale Remix] SharaX - Heartache 7.mp3" id="20_4t1b3"]
@@ -20,6 +25,33 @@ script = ExtResource("7_jepsn")
 max_hp = 2000
 hp = 2000
 metadata/_custom_type_script = "uid://bgsmn2fvofrpt"
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_u5o5o"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gj1uw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_6evwu")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_l3awm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_6evwu")
+}],
+"loop": 0,
+"name": &"shield",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4t1b3"]
+size = Vector2(60, 6)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_5xun6"]
 
@@ -57,7 +89,7 @@ shader_parameter/noise_scroll_speed = 2.0490000973275
 shader_parameter/noise_uv_scale = 2.61400012090512
 shader_parameter/excite_strength = 0.50000002375
 
-[node name="EnemyRoundTest" type="Control" unique_id=1547424377 node_paths=PackedStringArray("soul", "battle_frame_border", "bullet_player")]
+[node name="EnemyRoundTest" type="Control" unique_id=1547424377 node_paths=PackedStringArray("soul", "battle_frame_border", "shield_1", "green_area", "bullet_player", "snd_bell")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,10 +97,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3uysb")
-m = ExtResource("2_jepsn")
+m = ExtResource("2_lgenn")
+state = 5
 soul = NodePath("BattleFrame/Soul")
 battle_frame_border = NodePath("BattleFrame/FrameBorder")
+shield_1 = NodePath("BattleFrame/GreenArea/Shield")
+green_area = NodePath("BattleFrame/GreenArea")
 bullet_player = NodePath("Audio/BulletPlayer")
+snd_bell = NodePath("Audio/SndBell")
 
 [node name="BattleFrame" type="Node2D" parent="." unique_id=684076872]
 z_index = 1
@@ -85,9 +121,32 @@ polygon = PackedVector2Array(28, 288, 612, 288, 612, 420, 28, 420)
 [node name="Attack" parent="BattleFrame" unique_id=1466610130 instance=ExtResource("4_mjwdl")]
 position = Vector2(1, 2)
 
-[node name="Soul" parent="BattleFrame" unique_id=172666121 instance=ExtResource("15_agd3p")]
+[node name="Soul" parent="BattleFrame" unique_id=172666121 node_paths=PackedStringArray("game") instance=ExtResource("15_agd3p")]
 position = Vector2(315, 356)
+game = NodePath("../..")
 player_status = SubResource("Resource_lgenn")
+
+[node name="GreenArea" type="Node2D" parent="BattleFrame" unique_id=1070115182]
+visible = false
+position = Vector2(320, 240)
+
+[node name="Anera" type="Sprite2D" parent="BattleFrame/GreenArea" unique_id=1974503364]
+material = SubResource("CanvasItemMaterial_u5o5o")
+texture = ExtResource("8_6haot")
+
+[node name="Shield" type="Area2D" parent="BattleFrame/GreenArea" unique_id=1398465294 node_paths=PackedStringArray("snd_bell")]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("9_tiox4")
+snd_bell = NodePath("../../../Audio/SndBell")
+
+[node name="SprShield0" type="AnimatedSprite2D" parent="BattleFrame/GreenArea/Shield" unique_id=491555289]
+position = Vector2(0, -26)
+sprite_frames = SubResource("SpriteFrames_gj1uw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BattleFrame/GreenArea/Shield" unique_id=368755536]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_4t1b3")
 
 [node name="Audio" type="Node" parent="." unique_id=1105997151]
 
@@ -116,6 +175,10 @@ stream = SubResource("AudioStreamPolyphonic_5xun6")
 autoplay = true
 bus = &"Sounds"
 
+[node name="SndBell" type="AudioStreamPlayer" parent="Audio" unique_id=886767990]
+stream = ExtResource("17_tiox4")
+bus = &"Sounds"
+
 [node name="Timer" type="Timer" parent="." unique_id=318774725]
 autostart = true
 
@@ -137,4 +200,5 @@ position = Vector2(320, 240)
 script = ExtResource("14_lgenn")
 metadata/_custom_type_script = "uid://md1qx02qqsy2"
 
+[connection signal="area_entered" from="BattleFrame/GreenArea/Shield" to="BattleFrame/GreenArea/Shield" method="_on_area_entered"]
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

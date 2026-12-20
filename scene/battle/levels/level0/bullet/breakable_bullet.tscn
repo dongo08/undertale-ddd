@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://3q8pkykrj24c"]
+
+[ext_resource type="Script" uid="uid://ky4fr8gib1li" path="res://scripts/battle/bullets/breakable_normal_bullet.gd" id="1_rxrae"]
+[ext_resource type="Texture2D" uid="uid://dpa0nk1irkj14" path="res://assets/sprites/UI/battle_screen/bullet/spr_box.png" id="2_dub0q"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yk0tw"]
+
+[node name="Area2D" type="Area2D" unique_id=997886118]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_rxrae")
+metadata/_custom_type_script = "uid://ky4fr8gib1li"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1419066035]
+texture = ExtResource("2_dub0q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1354813921]
+physics_interpolation_mode = 1
+shape = SubResource("RectangleShape2D_yk0tw")

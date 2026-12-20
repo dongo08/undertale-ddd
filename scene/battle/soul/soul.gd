@@ -7,7 +7,7 @@ enum Type{
 	YELLOW,
 	PURPLE
 }
-enum GDir{
+enum Dir{
 	DOWN,
 	RIGHT,
 	UP,
@@ -18,11 +18,12 @@ const DIRECTION:Array[String]=["down","right","up","left"]
 
 ## Type-specific heart textures. Red is the default used by every existing
 ## level; blue is needed by Chapter 0's gravity tutorial.
-const TEX_RED = preload("res://assets/sprites/UI/battle_screen/SOUL/spr_heart_0.png")
-const TEX_BLUE = preload("res://assets/sprites/UI/battle_screen/SOUL/spr_heartblue_0.png")
-const TEX_GREEN = preload("res://assets/sprites/UI/battle_screen/SOUL/spr_heartgreen_0.png")
-const TEX_YELLOW = preload("res://assets/sprites/UI/battle_screen/SOUL/spr_heartyellow_0.png")
-const TEX_PURPLE = preload("res://assets/sprites/UI/battle_screen/SOUL/spr_heartpurple_0.png")
+const TEX_RED = preload("res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heart_0.png")
+const TEX_BLUE = preload("res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heartblue_0.png")
+const TEX_GREEN = preload("res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heartgreen_0.png")
+const TEX_YELLOW = preload("res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heartyellow_0.png")
+const TEX_PURPLE = preload("uid://ddvi1lsw6rttf")
+const SOUL_BULLET = preload("uid://dmaqn1rcjp3op")
 
 const NORMAL_SPEED:float=150
 const SLOW_SPEED:float=75
@@ -33,16 +34,24 @@ const JUMP_SPEED:float=160
 @export var type:Type = Type.RED:
 	set(value):
 		type=value
-		_update_type_visual()
-@export var g_dir:GDir
+		_update_type()
+@export var g_dir:Dir
+@export var yellow_dir:Vector2=Vector2.UP
 @export var invincible_time:float=1
 @export var player_status:PlayerStatus
+@export var texture: Sprite2D
 @export var hitbox:HitBox
 @export var slow_effect: SlowEffect
 @export var gravity:float=800
-@export var jump_speed:float=140
-@onready var snd_hurt_1: AudioStreamPlayer = $SndHurt1
+@export var jump_speed:float=160
+
+@export var fx: GPUParticles2D
+@export var snd_hurt: AudioStreamPlayer
+@export var snd_bell: AudioStreamPlayer
+@export var snd_heartshot: AudioStreamPlayer
+@export var soul_bullet: SoulBullet
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+
 var invincible:bool=false
 var g_velosity:float
 var movement_locked:bool=false
@@ -70,27 +79,23 @@ signal dead()
 
 func _ready() -> void:
 	hitbox.apply_damage.connect(apply_damage)
-	_update_type_visual()
+	soul_bullet=SOUL_BULLET.instantiate()
+	soul_bullet.soul=self
+	soul_bullet.z_index=z_index+1
+	add_sibling.call_deferred(soul_bullet)
+	_update_type()
 
 
 ## Swap the heart sprite to match the current soul mode. Called by the type
 ## setter and once on ready (the exported value may be assigned before the
 ## sprite child exists).
-func _update_type_visual() -> void:
-	var sprite := get_node_or_null("Sprite2D") as Sprite2D
-	if sprite == null:
-		return
-	match type:
-		Type.BLUE:
-			sprite.texture = TEX_BLUE
-		Type.GREEN:
-			sprite.texture = TEX_GREEN
-		Type.YELLOW:
-			sprite.texture = TEX_YELLOW
-		Type.PURPLE:
-			sprite.texture = TEX_PURPLE
-		_:
-			sprite.texture = TEX_RED
+func _update_type() -> void:
+	if texture:
+		texture.texture = _heart_texture(type)
+		if type==Type.YELLOW:
+			texture.rotation=yellow_dir.angle()-PI/2
+		else:
+			texture.rotation=0
 
 func _physics_process(delta: float) -> void:
 	if movement_locked:
@@ -106,16 +111,36 @@ func _physics_process(delta: float) -> void:
 			velocity=move_blue(delta)
 		elif type==Type.PURPLE:
 			velocity=move_purple(delta)
+		elif type==Type.GREEN:
+			velocity=Vector2.ZERO
+			move_green(delta)
 		else:
 			velocity=move_normal(delta)
-
-	if type!=Type.PURPLE:
+			
+		if type==Type.YELLOW:
+			if BattleInput.just_pressed("accept"):
+				if soul_bullet.avaliable and soul_bullet.in_visual(position):
+					soul_bullet.spawn_bullet(position,yellow_dir)
+					snd_heartshot.play()
+	
+	
+	if type!=Type.PURPLE and type!=Type.GREEN:
 		move_and_slide()
+	
 	#print(is_on_floor())
 
 func move_init():
 	g_velosity=0
 
+func change_type(type_:Type):
+	type=type_
+	snd_bell.play()
+	if type==Type.YELLOW:
+		fx.rotation=yellow_dir.angle()-PI/2
+	else:
+		fx.rotation=0
+	fx.texture= _heart_texture(type)
+	fx.emitting=true
 
 ## Build centered lane offsets for `count` parallel strings.
 ## Soul.make_lane_offsets(1) -> [0.0]
@@ -148,7 +173,7 @@ func configure_purple(center: Vector2, angle_deg: float, offsets: Array[float],
 	purple_switch_cd = 0.0
 	purple_active = true
 	movement_locked = false
-	type = Type.PURPLE
+	change_type(Type.PURPLE)
 	position = _purple_lane_origin(purple_lane)
 	show()
 
@@ -211,25 +236,25 @@ func move_blue(delta:float)->Vector2:
 	var soul_left:bool
 	var soul_right:bool
 	match g_dir:
-		GDir.DOWN:
+		Dir.DOWN:
 			up_direction=Vector2.UP
 			soul_up=BattleInput.pressed(&"up")
 			soul_down=BattleInput.pressed(&"down")
 			soul_left=BattleInput.pressed(&"left")
 			soul_right=BattleInput.pressed(&"right")
-		GDir.UP:
+		Dir.UP:
 			up_direction=Vector2.DOWN
 			soul_up=BattleInput.pressed(&"down")
 			soul_down=BattleInput.pressed(&"up")
 			soul_left=BattleInput.pressed(&"right")
 			soul_right=BattleInput.pressed(&"left")
-		GDir.LEFT:
+		Dir.LEFT:
 			up_direction=Vector2.RIGHT
 			soul_up=BattleInput.pressed(&"right")
 			soul_down=BattleInput.pressed(&"left")
 			soul_left=BattleInput.pressed(&"up")
 			soul_right=BattleInput.pressed(&"down")
-		GDir.RIGHT:
+		Dir.RIGHT:
 			up_direction=Vector2.LEFT
 			soul_up=BattleInput.pressed(&"left")
 			soul_down=BattleInput.pressed(&"right")
@@ -254,7 +279,6 @@ func move_blue(delta:float)->Vector2:
 			else:
 				g_velosity+=g*delta
 	
-
 	if is_slow:
 		horizon_vel*=SLOW_SPEED
 	else:
@@ -262,19 +286,16 @@ func move_blue(delta:float)->Vector2:
 		
 	#print(soul_up,is_on_floor(),is_on_ceiling(),g_velosity)
 	match g_dir:
-		GDir.DOWN:
+		Dir.DOWN:
 			return Vector2(horizon_vel,g_velosity)
-		GDir.UP:
+		Dir.UP:
 			return Vector2(-horizon_vel,-g_velosity)
-		GDir.LEFT:
+		Dir.LEFT:
 			return Vector2(g_velosity,horizon_vel)
-		GDir.RIGHT:
+		Dir.RIGHT:
 			return Vector2(g_velosity,horizon_vel)
 		_:
 			return Vector2.ZERO
-
-
-
 
 
 func move_normal(_delta)->Vector2:
@@ -282,13 +303,37 @@ func move_normal(_delta)->Vector2:
 	var vel:Vector2
 	vel=BattleInput.vector(&"left",&"right",&"up",&"down")
 
-	
-	
 	if is_slow:
 		vel*=SLOW_SPEED
 	else:
 		vel*=NORMAL_SPEED
 	return vel
+	
+	
+func move_green(delta)->void:
+	motion_mode=CharacterBody2D.MOTION_MODE_FLOATING
+	var vel:=BattleInput.vector(&"left",&"right",&"up",&"down").x
+
+	if is_slow:
+		vel*=SLOW_SPEED/NORMAL_SPEED
+	else:
+		vel*=NORMAL_SPEED/NORMAL_SPEED
+	if game:
+		game.shield_1.rotate(vel*delta*PI)
+
+func _heart_texture(htype:Type)->Texture2D:
+	match type:
+		Type.BLUE:
+			return TEX_BLUE
+		Type.GREEN:
+			return TEX_GREEN
+		Type.YELLOW:
+			return TEX_YELLOW
+		Type.PURPLE:
+			return TEX_PURPLE
+		_:
+			return TEX_RED
+
 
 func apply_damage(damage:float):
 	if !invincible:
@@ -311,7 +356,7 @@ func _hurt(damage:float):
 		await BattleClock.wait_seconds(4)
 		queue_free()
 		return
-	snd_hurt_1.play()
+	snd_hurt.play()
 	modulate.v=0.5
 	invincible=true
 	await BattleClock.wait_seconds(invincible_time)

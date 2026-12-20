@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="ExpressionSet" format=3 uid="uid://lh6a343ubet8"]
 
-[ext_resource type="Texture2D" uid="uid://rh6ricecdlbk" path="res://assets/sprites/levels/level0/enemy/Eanaro-1.png" id="1_p6j4k"]
+[ext_resource type="Texture2D" uid="uid://csybyahr73v5b" path="res://assets/sprites/levels/level0/enemy/eanaro_tutorial_idle.png" id="1_ty5tm"]
+[ext_resource type="Texture2D" uid="uid://dxe44d3imodpy" path="res://assets/sprites/levels/level0/enemy/eanaro_tutorial_raise.png" id="2_pnrff"]
 [ext_resource type="Script" uid="uid://ikogmmn2rxlf" path="res://scripts/dialog/expression_set.gd" id="2_ty5tm"]
 
 [resource]
 resource_name = "eanaro_expressions"
 script = ExtResource("2_ty5tm")
 expressions = Dictionary[String, Texture2D]({
-"NORMAL": ExtResource("1_p6j4k")
+"ATTACK": ExtResource("2_pnrff"),
+"NORMAL": ExtResource("1_ty5tm")
 })

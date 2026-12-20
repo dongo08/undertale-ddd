@@ -9,9 +9,11 @@
 [node name="BattleFrameText" type="Control" unique_id=638351971 node_paths=PackedStringArray("description", "choices")]
 z_index = 5
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_rjd8i")
 description = NodePath("Description")
 choices = NodePath("Choices")
@@ -57,7 +59,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_fonts/normal_font = ExtResource("2_5kovw")
 theme_override_font_sizes/normal_font_size = 24
-text = "2"
+text = "0"
 visible_characters_behavior = 1
 
 [node name="EnemyChoose3" type="RichTextLabel" parent="Choices" unique_id=378222235]
@@ -75,7 +77,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_fonts/normal_font = ExtResource("2_5kovw")
 theme_override_font_sizes/normal_font_size = 24
-text = "4"
+text = "1"
 visible_characters_behavior = 1
 
 [node name="EnemyChoose5" type="RichTextLabel" parent="Choices" unique_id=345326748]

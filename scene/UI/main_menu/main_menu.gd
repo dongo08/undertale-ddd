@@ -1,7 +1,7 @@
 extends Control
 const LEVEL_1_SUB_BATTLE = preload("uid://bl6m2ggekg2de")
 ## 第 0 章：Eanaro 教程战
-const EANARO_BATTLE = preload("res://scene/battle/levels/level0_vibe/eanaro_battle.tscn")
+const EANARO_BATTLE = preload("res://scene/battle/levels/level0/level0.tscn")
 
 enum Option{
 	START,
@@ -12,7 +12,6 @@ enum Option{
 }
 
 
-@onready var line_particles: GPUParticles2D = $GPUParticles2D2
 @onready var 确定: AudioStreamPlayer = $确定
 @onready var 选择: AudioStreamPlayer = $选择
 @export var start_label: Button
@@ -43,12 +42,10 @@ func _on_eanaro_label_pressed() -> void:
 
 ## Practice 按钮：切难度（以前这个回调没实现，按下去会报错）
 func _on_difficulty_label_pressed() -> void:
-	if !changing:
-		确定.play()
-		var next := (int(Global.difficulty) + 1) % 4
-		Global.difficulty = next
-		print("难度切换为：", Global.difficulty)
-		changing=true
+	确定.play()
+	var next := (int(Global.difficulty) + 1) % 4
+	Global.difficulty = next
+	print("难度切换为：", Global.difficulty)
 
 
 

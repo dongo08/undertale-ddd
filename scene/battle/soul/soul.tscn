@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b82oy4rbbvmky"]
 
 [ext_resource type="Script" uid="uid://cqf63gc14t7f3" path="res://scene/battle/soul/soul.gd" id="1_0wo8r"]
-[ext_resource type="Texture2D" uid="uid://m05j8ukpx4vt" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heart_0.png" id="2_0wo8r"]
+[ext_resource type="Texture2D" uid="uid://m05j8ukpx4vt" path="res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heart_0.png" id="2_0wo8r"]
 [ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="2_8qtvr"]
 [ext_resource type="Script" uid="uid://bgsmn2fvofrpt" path="res://scripts/player/player_status.gd" id="2_ioju8"]
 [ext_resource type="Script" uid="uid://6na4kknsdbd1" path="res://scene/battle/soul/hitbox.gd" id="3_gk3hd"]
@@ -10,9 +10,11 @@
 [ext_resource type="Shader" uid="uid://ctb4roum7shd8" path="res://shader/srgb_alpha.gdshader" id="6_3djkw"]
 [ext_resource type="AudioStream" uid="uid://d021lya3ohvnb" path="res://assets/sounds/UI/soul/pldead00.wav" id="7_3djkw"]
 [ext_resource type="Texture2D" uid="uid://d1if1b2fvwwpc" path="res://assets/sprites/UI/battle_screen/SOUL/eff_sloweffect.png" id="7_odonl"]
-[ext_resource type="Texture2D" uid="uid://bxfs5c128wfbv" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heartbreak_0.png" id="8_odonl"]
+[ext_resource type="Texture2D" uid="uid://bxfs5c128wfbv" path="res://assets/sprites/UI/battle_screen/SOUL/heart/spr_heartbreak_0.png" id="8_odonl"]
 [ext_resource type="AudioStream" uid="uid://xa62sci23ijc" path="res://assets/sounds/UI/soul/snd_break1.wav" id="9_djeec"]
+[ext_resource type="AudioStream" uid="uid://cshq4f20kw164" path="res://assets/sounds/UI/soul/snd_heartshot.wav" id="10_5u0oh"]
 [ext_resource type="AudioStream" uid="uid://flb41nw3j5tx" path="res://assets/sounds/UI/soul/snd_break2.wav" id="10_lut7q"]
+[ext_resource type="AudioStream" uid="uid://e53c5hhn7q4d" path="res://assets/sounds/UI/soul/snd_bell.wav" id="12_yp8r6"]
 [ext_resource type="Texture2D" uid="uid://cbdqjoq6u46ad" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heartshards_0.png" id="15_vypy4"]
 [ext_resource type="Texture2D" uid="uid://vvf8vhhpnq4v" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heartshards_1.png" id="16_qyqro"]
 [ext_resource type="Texture2D" uid="uid://bkvrqnnkmj1bw" path="res://assets/sprites/UI/battle_screen/SOUL/spr_heartshards_2.png" id="17_qfwml"]
@@ -37,148 +39,6 @@ region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_14cdr"]
 radius = 4.0
-
-[sub_resource type="Animation" id="Animation_f7wjb"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [ExtResource("2_0wo8r")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:visible")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [true]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Shards/CPUParticles2D:emitting")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Shards/CPUParticles2D2:emitting")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-
-[sub_resource type="Animation" id="Animation_42hsi"]
-resource_name = "dead"
-length = 2.0666666
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [ExtResource("2_0wo8r"), ExtResource("8_odonl")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:visible")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 1.2),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [true, false]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Shards/CPUParticles2D:emitting")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 1.2),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [false, true]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Shards/CPUParticles2D2:emitting")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 1.2),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [false, true]
-}
-tracks/4/type = "method"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath("Pldead00")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0.0],
-"method": &"play"
-}]
-}
-tracks/5/type = "audio"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("BreakPlayer")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"clips": [{
-"end_offset": 0.0,
-"start_offset": 0.0,
-"stream": ExtResource("9_djeec")
-}, {
-"end_offset": 0.0,
-"start_offset": 0.0,
-"stream": ExtResource("10_lut7q")
-}],
-"times": PackedFloat32Array(0.2, 1.2)
-}
-tracks/5/use_blend = true
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_mqhb7"]
-_data = {
-&"RESET": SubResource("Animation_f7wjb"),
-&"dead": SubResource("Animation_42hsi")
-}
 
 [sub_resource type="AnimatedTexture" id="AnimatedTexture_u0ya7"]
 frames = 4
@@ -223,15 +83,183 @@ frame_2/duration = 1.0
 frame_3/texture = SubResource("CompressedTexture2D_hg2nx")
 frame_3/duration = 1.0
 
-[node name="Soul" type="CharacterBody2D" unique_id=172666121 node_paths=PackedStringArray("hitbox", "slow_effect")]
+[sub_resource type="Curve" id="Curve_odonl"]
+_data = [Vector2(0, 0.9004796), 0.0, -2.6153367, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_06pvj"]
+curve = SubResource("Curve_odonl")
+
+[sub_resource type="Curve" id="Curve_1c7ru"]
+_limits = [0.0, 8.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 8.457526, 0, 0, Vector2(1, 4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_1c7ru"]
+curve = SubResource("Curve_1c7ru")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_odonl"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_1c7ru")
+alpha_curve = SubResource("CurveTexture_06pvj")
+
+[sub_resource type="Animation" id="Animation_f7wjb"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Heart:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("2_0wo8r")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Heart:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shards/CPUParticles2D:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Shards/CPUParticles2D2:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_42hsi"]
+resource_name = "dead"
+length = 2.0666666
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Heart:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [ExtResource("2_0wo8r"), ExtResource("8_odonl")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Heart:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shards/CPUParticles2D:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Shards/CPUParticles2D2:emitting")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Node/Pldead00")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [0.0],
+"method": &"play"
+}]
+}
+tracks/5/type = "audio"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Node/BreakPlayer")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("9_djeec")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("10_lut7q")
+}],
+"times": PackedFloat32Array(0.2, 1.2)
+}
+tracks/5/use_blend = true
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_mqhb7"]
+_data = {
+&"RESET": SubResource("Animation_f7wjb"),
+&"dead": SubResource("Animation_42hsi")
+}
+
+[node name="Soul" type="CharacterBody2D" unique_id=172666121 node_paths=PackedStringArray("texture", "hitbox", "slow_effect", "fx", "snd_hurt", "snd_bell", "snd_heartshot")]
 z_index = 5
 collision_layer = 2
 script = ExtResource("1_0wo8r")
 player_status = SubResource("Resource_6jj7y")
+texture = NodePath("Heart")
 hitbox = NodePath("Hitbox")
 slow_effect = NodePath("SlowEffect")
+fx = NodePath("FX")
+snd_hurt = NodePath("Node/SndHurt1")
+snd_bell = NodePath("Node/SndBell")
+snd_heartshot = NodePath("Node/SndHeartshot")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1634283015]
+[node name="Heart" type="Sprite2D" parent="." unique_id=1634283015]
 texture = ExtResource("2_0wo8r")
 
 [node name="SlowEffect" type="Node2D" parent="." unique_id=1788541629]
@@ -263,17 +291,27 @@ master = NodePath("..")
 shape = SubResource("CircleShape2D_14cdr")
 debug_color = Color(0.22989714, 0.5097512, 1, 0.41960785)
 
-[node name="SndHurt1" type="AudioStreamPlayer" parent="." unique_id=72091548]
+[node name="Node" type="Node" parent="." unique_id=88830887]
+
+[node name="SndHeartshot" type="AudioStreamPlayer" parent="Node" unique_id=2000524320]
+stream = ExtResource("10_5u0oh")
+volume_db = -6.0
+bus = &"Sounds"
+
+[node name="SndHurt1" type="AudioStreamPlayer" parent="Node" unique_id=72091548]
 stream = ExtResource("4_tqpi5")
 bus = &"Sounds"
 
-[node name="Pldead00" type="AudioStreamPlayer" parent="." unique_id=238161735]
+[node name="Pldead00" type="AudioStreamPlayer" parent="Node" unique_id=238161735]
 stream = ExtResource("7_3djkw")
 bus = &"Sounds"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=84535291]
-process_mode = 3
-libraries/ = SubResource("AnimationLibrary_mqhb7")
+[node name="BreakPlayer" type="AudioStreamPlayer" parent="Node" unique_id=1403653509]
+bus = &"Sounds"
+
+[node name="SndBell" type="AudioStreamPlayer" parent="Node" unique_id=835121108]
+stream = ExtResource("12_yp8r6")
+bus = &"Sounds"
 
 [node name="Shards" type="Node2D" parent="." unique_id=1343788470]
 
@@ -295,8 +333,18 @@ one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_u0ya7")
 
-[node name="BreakPlayer" type="AudioStreamPlayer" parent="." unique_id=1403653509]
-bus = &"Sounds"
+[node name="FX" type="GPUParticles2D" parent="." unique_id=1932244400]
+emitting = false
+amount = 1
+texture = ExtResource("2_0wo8r")
+lifetime = 0.5
+one_shot = true
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_odonl")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=84535291]
+process_mode = 3
+libraries/ = SubResource("AnimationLibrary_mqhb7")
 
 [connection signal="area_entered" from="Hitbox" to="Hitbox" method="_on_area_entered"]
 [connection signal="area_exited" from="Hitbox" to="Hitbox" method="_on_area_exited"]

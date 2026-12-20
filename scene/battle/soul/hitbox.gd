@@ -20,6 +20,9 @@ func _check_bullet():
 	var is_move:bool
 	var damage:float
 	if hit_bullets.is_empty():return
+	if master:
+		if master.get_real_velocity().length()>0.01:
+			is_move=true
 	for i in hit_bullets:
 		if i.type==BaseBullet.Type.RED:
 			apply_damage.emit(99999999)
@@ -27,19 +30,22 @@ func _check_bullet():
 		elif i.type==BaseBullet.Type.NORMAL:
 			if !(nbullet and nbullet.damage>=i.damage):
 				nbullet=i
+				if i.hit_destory:
+					i.destroy()
 		elif i.type==BaseBullet.Type.ORANGE:
 			if !(obullet and obullet.damage>=i.damage):
 				obullet=i
+				if i.hit_destory and !is_move:
+					i.destroy()
 		elif i.type==BaseBullet.Type.BLUE:
 			if !(bbullet and bbullet.damage>=i.damage):
 				bbullet=i
-		if i.can_destory:
-			i.destroy()
-	if master:
-		if master.get_real_velocity().length()>0.01:
-			is_move=true
+				if i.hit_destory and is_move:
+					i.destroy()
+		
 	if nbullet:
 		damage=nbullet.damage
+		
 	if obullet and !is_move and obullet.damage>damage:
 		damage=obullet.damage
 	if bbullet and is_move and bbullet.damage>damage:

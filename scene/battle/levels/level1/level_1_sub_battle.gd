@@ -18,6 +18,7 @@ func _ready() -> void:
 	
 func change_scene(index:int):
 	if index==2:
+		print(2)
 		battle_scene=ResourceLoader.load_threaded_get("res://scene/battle/levels/level1/level1.tscn")
 		BGM.play(preload("uid://cebhob2kiur6x"))
 		Global.change_scene_to_packed(battle_scene)
