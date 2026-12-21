@@ -75,7 +75,7 @@ size = Vector2(60, 6)
 background_mode = 3
 glow_enabled = true
 
-[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "shield_1", "green_area", "dialog_director", "button_container", "player_status", "squeak_player", "select_player", "bullet_player", "enemy_dead_player", "snd_heal", "snd_bell")]
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "shield_1", "green_area", "dialog_director", "button_container", "player_status", "battle_camera", "squeak_player", "select_player", "bullet_player", "enemy_dead_player", "snd_heal", "snd_bell")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -98,6 +98,7 @@ green_area = NodePath("BattleFrame/GreenArea")
 dialog_director = NodePath("DialogDirector")
 button_container = NodePath("buttons")
 player_status = NodePath("ScreenLayer/player_status")
+battle_camera = NodePath("BattleCamera")
 squeak_player = NodePath("Audio/SqueakPlayer")
 select_player = NodePath("Audio/SelectPlayer")
 bullet_player = NodePath("Audio/BulletPlayer")

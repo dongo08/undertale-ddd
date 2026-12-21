@@ -6,7 +6,9 @@ class_name PlayerStatusPanel
 @export var name_label: Label
 @export var lv_label: Label
 func init() -> void:
-	player_status.changed.connect(_update_hp_bar)
+	# sub_battle 先 init 一次，super._ready() 还会再 init 一次：重复连接会报错。
+	if not player_status.changed.is_connected(_update_hp_bar):
+		player_status.changed.connect(_update_hp_bar)
 	_update_hp_bar()
 	name_label.text=player_status.id
 	lv_label.text="lv "+str(player_status.LOVE)

@@ -291,9 +291,9 @@ func move_blue(delta:float)->Vector2:
 		Dir.UP:
 			return Vector2(-horizon_vel,-g_velosity)
 		Dir.LEFT:
-			return Vector2(g_velosity,horizon_vel)
+			return Vector2(-g_velosity,horizon_vel)
 		Dir.RIGHT:
-			return Vector2(g_velosity,horizon_vel)
+			return Vector2(g_velosity,-horizon_vel)
 		_:
 			return Vector2.ZERO
 

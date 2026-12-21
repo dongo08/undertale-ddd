@@ -2,7 +2,6 @@
 
 [ext_resource type="FontFile" uid="uid://ikbkbdwpo0mf" path="res://assets/font/普通字体.ttf" id="1_yhlma"]
 [ext_resource type="Script" uid="uid://dca5pa58d35pb" path="res://scene/battle/sub_battle.gd" id="2_odx28"]
-[ext_resource type="Script" uid="uid://cpahmgkq7a1li" path="res://scripts/UI/touch_controls.gd" id="2_touch"]
 [ext_resource type="PackedScene" uid="uid://c6txdl820vhkq" path="res://scene/battle/player_status_bar.tscn" id="3_odx28"]
 [ext_resource type="Script" uid="uid://bow5y3q3seleq" path="res://scripts/battle/enemy_status.gd" id="3_tikkl"]
 [ext_resource type="Script" uid="uid://calkgasaaikbk" path="res://scripts/player/item.gd" id="4_y16f6"]
@@ -136,7 +135,7 @@ grow_vertical = 2
 theme = SubResource("Theme_14cdr")
 script = ExtResource("2_odx28")
 encounter_player = NodePath("Audio/Encounter")
-black = NodePath("TouchControls/ColorRect")
+black = NodePath("FadeLayer/ColorRect")
 squeak_player = NodePath("Audio/SqueakPlayer")
 select_player = NodePath("Audio/SelectPlayer")
 battle_data = SubResource("Resource_yhlma")
@@ -365,10 +364,10 @@ stream = ExtResource("29_84c2m")
 volume_db = -6.0
 bus = &"Sounds"
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1890787532]
-script = ExtResource("2_touch")
+[node name="FadeLayer" type="CanvasLayer" parent="." unique_id=1890787532]
+layer = 2
 
-[node name="ColorRect" type="ColorRect" parent="TouchControls" unique_id=243128001]
+[node name="ColorRect" type="ColorRect" parent="FadeLayer" unique_id=243128001]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0

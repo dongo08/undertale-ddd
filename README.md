@@ -121,7 +121,7 @@ undertale-ddd/
 │  ├─ dialog/                 # 对话资源 + DialogDirector
 │  ├─ player/                 # 玩家状态、道具
 │  ├─ global/                 # Global（场景切换 / 难度）、BGM
-│  └─ UI/                     # 触摸操作层
+│  └─ UI/                     # 主菜单 / Game Over / 选敌界面原型（旧 TouchControls 脚本已不使用）
 ├─ shader/                    # 加性去色、sRGB alpha、背景、光束 / 爆炸
 ├─ resource/                  # 战斗数据 .tres、表情表、道具
 ├─ assets/                    # 音频 / 字体 / 音效 / 贴图 / 翻译
@@ -321,8 +321,11 @@ DialogDirector
 
 ### 8. 触摸
 
-`scripts/UI/touch_controls.gd` 只做一件事：把摇杆和两个按钮「按成 action」，不碰任何游戏逻辑。
-真机或收到过触摸事件就显示，纯键鼠就收起。因为最终读到的还是 `Input` 的 action，
+唯一在用的触摸层是全局自动加载 `TouchInput`（`scene/global/touch_input.tscn` + `touch_input.gd`）：
+收到触摸事件时，左下角摇杆（`Control/VirtualJoystick`）和右下角 Z / X / C 三个 `TouchScreenButton`
+（`accept / cancel / skip`）会**一起**显示；收到键盘 / 手柄输入时收起，并松开触摸按下的 action，避免幽灵输入。
+`sub_battle.tscn` 以前自带的 `TouchControls` 叠层已经移除，这个节点现在只叫 `FadeLayer`、只留黑幕 `ColorRect`。
+`scripts/UI/touch_controls.gd` 是旧实现，场景已经不再挂载。因为最终读到的还是 `Input` 的 action，
 摇杆、键盘、回放三者天然共存，回放不需要为触摸做任何特判。
 
 ## 怎么加东西
@@ -402,8 +405,10 @@ line.enemy_index = 0
 | `RngTest.tscn` | `BattleRNG` 的种子 / 序列性质 |
 | `TickTest.tscn` | 子弹、计时器是否真的按物理帧走 |
 | `InputTest.tscn` | `BattleClock` / `BattleInput` 的模式、重复输入、方向向量 |
-| `SceneCheck.tscn` | 三个战斗场景能否加载、触摸层是否就位、旧节点路径是否还有效 |
-| `TouchControlsSim.tscn` | 无头合成触摸事件，验摇杆 / 双指功能键 |
+| `BgmStateTest.tscn` | `BGM` 的 play/stop 状态复位、淡出与换歌的竞态、`set_slow` 途中换歌 |
+| `SceneCheck.tscn` | 五个战斗场景能否加载、全局 `TouchInput` 是否就位、场景里有没有旧的 `TouchControls` 叠层、旧节点路径是否还有效 |
+| `TouchInputSim.tscn` | 无头合成触摸事件，验全局 `TouchInput`：摇杆四方向 / 三个功能键 / 双指 / 键鼠收起 / 无幽灵输入 |
+| `TouchControlsSim.tscn` | 旧 `TouchControls` 类的自测（保留，场景已不使用） |
 | `PortraitTest.tscn` | 立绘拆图、`AnimatedTexture` 每实例独立 |
 | `TouhouBulletShowcase.tscn` | 所有弹型 × 黑白的展示图 + 判定圈 |
 | `ReplayListProbe.tscn` | 量 `list_replays()` 和读档耗时（坏档保护） |
@@ -411,6 +416,10 @@ line.enemy_index = 0
 ```powershell
 & "E:\game_program\Godot\Godot_v4.8-stable_win64_console.exe" --headless --path . res://tools/SceneCheck.tscn
 ```
+
+> 项目开着 `rendering/viewport/hdr_2d`，`get_viewport().get_texture().get_image()` 拿到的是**线性** HDR 图，
+> 直接 `save_png()` 会比屏幕上暗、偏色。截图前先 `await RenderingServer.frame_post_draw`，然后
+> `image.convert(Image.FORMAT_RGBA8)`、`image.linear_to_srgb()` 再存（`tools/touhou_bullet_showcase.gd` 就是这么做的）。
 
 ## 已知问题 / TODO
 
@@ -421,7 +430,7 @@ line.enemy_index = 0
 - **第 0 章的调试 UI 还开着**：右上角「回合 / 应用」那个 `ScreenLayer/debug`，发布前要隐藏。
 - **主菜单的 `Practice` 其实是切难度**：按一次 `Global.difficulty` 循环 +1，只在控制台打印，界面上看不到当前难度。
   `Settings` 是空实现。
-- **`Replay` 直接播列表第一份**：`list_replays()[0]`，回放目录为空时会报错；选档界面还没做。
+- **回放还没有选档界面**：`Replay` 直接播列表里最近的一份；目录为空时只在控制台提示「还没有回放」并返回。
 - **MERCY 没有真正的饶恕判定**：按确认只是 `_clear_frame_and_turn()` 进入敌人回合，
   没有「敌人被饶恕」的检查；目前的关卡也没有用它结束战斗。
 - **回放校验覆盖得不多**：`checksum` 只算「回合数 / 玩家 HP / 灵魂坐标 / 已播 tick」，

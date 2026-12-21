@@ -95,8 +95,12 @@ func begin_battle(scene_path: String = "") -> void:
 	_scene_path = scene_path
 	_difficulty = int(Global.difficulty)
 	_dropped = false
+	_drop_hits = 0
+	last_saved_path = ""
 	_segments = [{"tick": 0, "scene": scene_path}]
 	recording = true
+	# 开录时播一次种；后面跨场景不再重新播种，回放用头部记下的这个种子。
+	BattleRNG.begin_random()
 	BattleInput.begin_record()
 
 
@@ -105,6 +109,7 @@ func end_battle(result: Result = Result.UNKNOWN, checksum: int = 0) -> String:
 	if not recording:
 		return ""
 	recording = false
+	last_saved_path = ""
 	var frames := BattleInput.recorded_frames()
 	BattleInput.stop()
 	if frames.is_empty():
@@ -137,7 +142,6 @@ func end_battle(result: Result = Result.UNKNOWN, checksum: int = 0) -> String:
 
 ## 准备好播放：读档 + 设难度/种子/输入源。调用方随后加载 header.scene 那个场景。
 func prepare_playback(path: String) -> bool:
-	print(Time.get_ticks_msec())
 	var data := load_replay(path)
 
 	if data.is_empty():

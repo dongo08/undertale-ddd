@@ -119,8 +119,10 @@ signal all_enemies_dead()
 func _ready() -> void:
 	# 菜单输入开关（输入本身走 BattleInput 的物理帧采样，见 _physics_process）
 	set_process_input(true)
-	# 开局随机种子：回放时由回放系统先设好种子，这里不能覆盖
-	if BattleInput.mode != BattleInput.Mode.PLAY:
+	# 开局随机种子：回放 / 录制都由回放系统负责播种（prepare_playback / begin_battle），
+	# 这里只在普通游玩时随机。以前 RECORD 模式每进一个战斗场景都会重新 begin_random，
+	# 跨场景的录制和回放就会抽到不同的随机序列。
+	if BattleInput.mode == BattleInput.Mode.LIVE:
 		BattleRNG.begin_random()
 	button_container.position=BUTTON_CONTAINER_POSITION
 	# 对话相关的事都交给 DialogDirector（它自己管面板和批次）
@@ -135,9 +137,11 @@ func _ready() -> void:
 	player_status.player_status=battle_data.player_status
 	player_status.init()
 	battle_frame_text.hide_all()
-	shield_1.monitorable=false
-	shield_1.monitoring=false
-	green_area.hide()
+	if shield_1:
+		shield_1.monitorable=false
+		shield_1.monitoring=false
+	if green_area:
+		green_area.hide()
 	if !autostart:
 		action_start()
 	else:
@@ -146,6 +150,9 @@ func _ready() -> void:
 func action_start():
 	if is_instance_valid(purple_lane_field):
 		exit_purple_soul()
+	# 行动菜单里永远是红魂：绿魂 / 黄魂 / 蓝魂回合结束后不能把颜色和移动方式带回菜单。
+	if soul.type != Soul.Type.RED:
+		soul.type = Soul.Type.RED
 	soul.show()
 	battle_frame_text.show_dialog([battle_data.rounds[round_index].battleframe_text])
 	#button_index=0
@@ -232,10 +239,11 @@ func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
 	if mgr:
 		mgr.queue_free()
 	soul.hide()
-
-	shield_1.monitorable=false
-	shield_1.monitoring=false
-	green_area.hide()
+	if shield_1:
+		shield_1.monitorable=false
+		shield_1.monitoring=false
+	if green_area:
+		green_area.hide()
 	
 	_display_button()
 	
@@ -691,9 +699,12 @@ func set_battleframe_polygon_trans(polygon:PackedVector2Array=[Vector2(28.0,288.
 func enter_green_soul() -> void:
 	await set_battleframe_polygon_trans([SCREEN_CENTER+Vector2(-44,-44),SCREEN_CENTER+Vector2(44,-44),SCREEN_CENTER+Vector2(44,44),SCREEN_CENTER+Vector2(-44,44)],0.5)
 	soul.position=SCREEN_CENTER
-	shield_1.monitorable=true
-	shield_1.monitoring=true
-	green_area.show()
+	if green_area and shield_1:
+		shield_1.monitorable=true
+		shield_1.monitoring=true
+		green_area.show()
+	elif green_area or shield_1:
+		push_warning("绿魂护盾节点没有接全：shield_1 和 green_area 需要同时导出。")
 	soul.change_type(Soul.Type.GREEN)
 
 func play_bullet_sound(stream: AudioStream, from_offset: float = 0, volume_db: float = 0, pitch_scale: float = 1.0):
@@ -733,7 +744,8 @@ func _hide_soul():
 	soul.hide()
 
 func shake_camera(strength: float = 6.0, seconds: float = 0.4):
-	battle_camera.shake_screen(strength, seconds)
+	if battle_camera:
+		battle_camera.shake_screen(strength, seconds)
 
 func _debug_add_hp():
 	battle_data.player_status.hp=999

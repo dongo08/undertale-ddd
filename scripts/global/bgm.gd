@@ -32,6 +32,9 @@ var _volume_db: float = DEFAULT_VOLUME_DB
 var _loop: bool = true
 var _slow: bool = false
 var _fade_tween: Tween
+## 播放请求的代次号：play() / stop() 每发起一次就 +1。
+## 已经挂在 await 上的旧协程醒来发现号变了，就不许再动播放器。
+var _request_id: int = 0
 
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
@@ -47,7 +50,11 @@ func play(stream: AudioStream, volume_db: float = DEFAULT_VOLUME_DB, fade: float
 	if stream == null:
 		push_warning("BGM.play: stream 为 null，已忽略")
 		return
+	_request_id += 1
 	_kill_fade()
+	# 新的一首歌从普通、原速、BGM 总线开始：
+	# 上一首（比如 battle_end 的慢速 / 降调）的状态不能泄漏到下一局。
+	_reset_effect_state()
 	_player.stream = stream
 	_player.volume_db = MUTE_DB if fade > 0.0 else volume_db
 	
@@ -60,13 +67,19 @@ func play(stream: AudioStream, volume_db: float = DEFAULT_VOLUME_DB, fade: float
 
 ## 停止播放，可选淡出（秒）。
 func stop(fade: float = DEFAULT_FADE) -> void:
+	_request_id += 1
+	var my_id := _request_id
 	_kill_fade()
 	if not _player.playing:
+		_reset_effect_state()
 		return
 	if fade > 0.0:
 		_fade_volume(MUTE_DB, fade)
 		await BattleClock.wait_seconds(fade)
+		if my_id != _request_id:
+			return              # 淡出期间又 play()/stop() 了：这次停止作废，不能掐掉新歌
 	_player.stop()
+	_reset_effect_state()
 	stopped.emit()
 
 ## 暂停（保留播放位置）。
@@ -92,10 +105,13 @@ func set_slow(enabled: bool, fade: float = DEFAULT_FADE) -> void:
 	if not _player.playing or fade <= 0.0:
 		_player.bus = BUS_SLOW if enabled else BUS_BGM
 		return
+	var my_id := _request_id
 	# 先淡出 → 切总线 → 再淡回目标音量，避免切换爆音
 	_fade_volume(MUTE_DB, fade / 2.0)
 	await BattleClock.wait_seconds(fade / 2.0)
-	_player.bus = BUS_SLOW if enabled else BUS_BGM
+	if my_id != _request_id:
+		return                  # 切换途中换歌 / 停止了：不要拿旧请求改新歌的总线
+	_player.bus = BUS_SLOW if _slow else BUS_BGM
 	_fade_volume(_volume_db, fade / 2.0)
 
 ## 变调播放（1.0 = 原速，<1 更慢更低沉）。
@@ -137,6 +153,13 @@ func _fade_volume(target: float, duration: float) -> void:
 func _kill_fade() -> void:
 	if _fade_tween and _fade_tween.is_running():
 		_fade_tween.kill()
+
+## 回到"普通 / 原速 / BGM 总线 / 未暂停"的初始播放状态（不动当前 stream 和音量）。
+func _reset_effect_state() -> void:
+	_slow = false
+	_player.bus = BUS_BGM
+	_player.pitch_scale = 1.0
+	_player.stream_paused = false
 
 func _on_finished() -> void:
 	if _loop and _player.stream:

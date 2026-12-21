@@ -60,10 +60,19 @@ func _on_exit_label_pressed() -> void:
 
 func _on_replay_label_pressed() -> void:
 	if !changing:
-		#print(Time.get_ticks_msec())
-		var a=BattleReplay.list_replays()[0]
-		print(a)
-		#print(Time.get_ticks_msec())
-		BattleReplay.prepare_playback(a["path"])
-		Global.change_scene_to_packed(load(a["scene"]))
+		确定.play()
+		var replays := BattleReplay.list_replays()
+		if replays.is_empty():
+			print("还没有回放。")
+			return
+		# 列表按日期倒序，第一份就是最近的
+		var a: Dictionary = replays[0]
+		var scene := load(str(a["scene"])) as PackedScene
+		if scene == null:
+			push_warning("回放对应的场景加载失败：%s" % str(a["scene"]))
+			return
+		if not BattleReplay.prepare_playback(str(a["path"])):
+			push_warning("回放文件读取失败：%s" % str(a["path"]))
+			return
+		Global.change_scene_to_packed(scene)
 		changing=true

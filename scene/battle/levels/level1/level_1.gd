@@ -33,6 +33,8 @@ var rad:float=0
 func _ready() -> void:
 	#call_deferred("rand_update_effect")
 	#BGM.play()
+	# 第 1 章第二段场景：在录制中补一条分段，回放时才能跳过这段并正确记录场景边界。
+	BattleReplay.begin_battle("res://scene/battle/levels/level1/level1.tscn")
 	animation_player.play("new_animation")
 	set_process_input(false)
 	await BattleClock.wait_seconds(11.834)
@@ -73,7 +75,8 @@ func _on_enemy_dead2(_index:int):
 		enemy_illustration.modulate.a-=0.02
 		await get_tree().physics_frame
 		enemy_illustration.material.set_shader_parameter("strength",progress)
-	#finish_replay(1)
+	# 胜利也要收尾回放：结束录制（或校验回放）并保存 .rpy，再切到结局场景。
+	finish_replay(BattleReplay.Result.WIN)
 	Global.change_scene_to_packed(BATTLE_END,4,Color.BLACK)
 
 func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):

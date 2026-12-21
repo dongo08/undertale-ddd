@@ -43,6 +43,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
+	# HDR 2D 的视口纹理是线性的，直接存会比屏幕上暗；先转成 sRGB（>1 的部分会被裁掉）
+	image.convert(Image.FORMAT_RGBA8)
+	image.linear_to_srgb()
 	image.save_png(OUT_DIR + "showcase.png")
 	print("TOUHOU BULLET SHOWCASE saved: ", OUT_DIR + "showcase.png")
 
