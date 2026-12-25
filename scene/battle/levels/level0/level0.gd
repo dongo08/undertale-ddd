@@ -2,6 +2,7 @@ extends BattleManager
 
 const _01 = preload("uid://b6ieujrxj7pp1")
 
+
 @onready var fade: ColorRect = $ScreenLayer/Fade
 @onready var bg: Node2D = $bg/bg
 @onready var tip_text_label: RichTextLabel = $TipTextLabel
@@ -49,6 +50,9 @@ func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
 	color_tween.tween_property(bg,"modulate",Color(1.0, 1.0, 1.0, 1.0),1)
 	
 	super.enemy_turn_finished(mgr)
+	
+	if round_index==6:
+		Global.change_scene_to_packed(load("uid://cq11mn75rwrnw"))
 	
 	finish_tween=create_tween()
 	finish_tween.tween_property(fade,"modulate:a",0.0,0.5)

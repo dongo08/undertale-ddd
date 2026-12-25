@@ -34,6 +34,51 @@ func _ready() -> void:
 	Input.action_release(&"down")
 	await get_tree().physics_frame
 
+	print("--- 虚拟摇杆：按 strength 吸附到最近的 4 / 8 方向")
+	# 推正上方时左右轴带的一点 strength 不能也算成 left（否则只能左上、不能纯上）
+	Input.action_press(&"up", 1.0)
+	Input.action_press(&"left", 0.1)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"up"], "up=1.0,left=0.1 -> 只有 up（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"up")
+	Input.action_release(&"left")
+
+	Input.action_press(&"up", 0.8)
+	Input.action_press(&"left", 0.8)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"up", &"left"], "up=0.8,left=0.8 -> up+left（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"up")
+	Input.action_release(&"left")
+
+	Input.action_press(&"left", 1.0)
+	Input.action_press(&"up", 0.1)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"left"], "left=1.0,up=0.1 -> 只有 left（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"left")
+	Input.action_release(&"up")
+
+	Input.action_press(&"right", 1.0)
+	Input.action_press(&"down", 0.1)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"right"], "right=1.0,down=0.1 -> 只有 right（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"right")
+	Input.action_release(&"down")
+
+	Input.action_press(&"down", 1.0)
+	Input.action_press(&"right", 0.1)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"down"], "down=1.0,right=0.1 -> 只有 down（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"down")
+	Input.action_release(&"right")
+
+	Input.action_press(&"down", 0.8)
+	Input.action_press(&"right", 0.8)
+	await get_tree().physics_frame
+	_expect(_dirs_now() == [&"down", &"right"], "down=0.8,right=0.8 -> down+right（实际 %s）" % str(_dirs_now()))
+	Input.action_release(&"down")
+	Input.action_release(&"right")
+	await get_tree().physics_frame
+
 	print("--- 菜单长按重复")
 	Input.action_press(&"left")
 	await get_tree().physics_frame
@@ -138,3 +183,12 @@ func _expect(condition: bool, message: String) -> void:
 	failures += 1
 	push_error(message)
 	print("  [失败] ", message)
+
+
+## 当前 BattleInput 采样到的方向（固定顺序，方便直接和期望数组比较）
+func _dirs_now() -> Array:
+	var out := []
+	for d in [&"up", &"down", &"left", &"right"]:
+		if BattleInput.pressed(d):
+			out.append(d)
+	return out

@@ -9,7 +9,8 @@
 
 | 章节 | 场景 | 内容 | 状态 |
 | --- | --- | --- | --- |
-| 第 0 章 · Eanaro | `scene/battle/levels/level0/level0.tscn` | 七回合教程：白弹 → 蓝弹 → 橙弹 → 蓝魂重力 → 绿魂盾反 → 紫魂三线 → 黄魂射击 | 重做中：主菜单没有入口，也还没做结局 |
+| 第 0 章 · Eanaro | `scene/battle/levels/level0/level0.tscn` | 七回合教程：白弹 → 蓝弹 → 橙弹 → 蓝魂重力 → 绿魂盾反 → 紫魂三线 → 黄魂射击 | 主菜单 **E** 进入；还没有结局 |
+| 第 0 章后半 · Eanaro s2 | `scene/battle/levels/level0/level0_s2.tscn` | 1 个弹幕回合 + Warp 3D 背景 + 前奏接循环的 BGM | 进行中，还没接进主流程 |
 | 第 1 章 · Toriel | `scene/battle/levels/level1/level1_sub_battle.tscn` → `level1.tscn` | 遭遇演出 + 10 个弹幕回合 + 最后一轮「饶恕」与结局 | 主菜单 **Start** 进入 |
 | 第 2 章 | `scene/battle/levels/level2/level2.tscn` | 只有场景骨架和 BGM | 占位 |
 
@@ -49,8 +50,8 @@
 - 表情立绘：`ExpressionSet` 把表情名映射到图片，对话里一句 `ExpressionDialog` 就能让立绘自动切换；支持拆图部件（身体 / 眼睛 / 嘴各自转发）
 - 多敌人同时说话：`DialogBatch` 把一批对白分到各自的对话框上并行播放
 - 主菜单 shader 背景、战斗背景、爆炸 / 血液 / 死亡特效、sRGB alpha 补偿
-- 全局 BGM 总线（`BGM` / `SlowBGM`，后者带高通滤波，用于「慢速变奏」）
-- 手机触摸操作：自动显示虚拟摇杆 + Z / X 功能键，桌面端不挡画面
+- 全局 BGM 总线（`BGM` / `SlowBGM`，后者带高通滤波，用于「慢速变奏」）；支持前奏 → 循环尾曲的队列（`BGM.enqueue()`，自动续播时保留 slow / pitch）
+- 手机触摸操作：自动显示虚拟摇杆 + Z / X / C / 慢速四个功能键，桌面端不挡画面
 - 中 / 英翻译表（`assets/translation/translation.csv`）
 
 **工程**
@@ -278,8 +279,10 @@ BaseBullet（Area2D）
 | `spawn_base_bullet(pos, dir, speed, lifetime)` | 生成一发基础弹 |
 | `spawn_touhou_bullet(kind, variant, pos, dir, speed, damage, type)` | 生成一发东方弹（`TouhouBullet`） |
 | `spawn_bullet_packed(scene)` | 生成任意子弹场景 |
-| `spawn_bullet_fan(origin, dir, spread, count, speed, even)` | 扇形 |
-| `spawn_bullet_circle(center, count, speed, scale, offset_angle)` | 环形 |
+| `spawn_bullet_fan(origin, dir, spread, count, speed, even, lifetime)` | 扇形，返回生成的子弹数组 |
+| `spawn_bullet_fan_packed(scene, ...)` | 用任意子弹场景摆扇形，返回数组 |
+| `spawn_bullet_circle(center, count, speed, offset_angle, bscale, change_rotate, lifetime)` | 环形，返回数组 |
+| `spawn_bullet_circle_packed(scene, ...)` | 用任意子弹场景摆环形，返回数组 |
 | `set_battleframe_polygon(poly)` / `set_battleframe_polygon_trans(poly, duration)` | 战斗框变形（碰撞框逐 tick 插值） |
 | `play_sound(stream)` / `self_play_sound(stream)` | 音效 |
 | `create_explode_effect(pos, scale)` / `shake_camera(strength, seconds)` | 特效 / 震屏 |
@@ -322,11 +325,14 @@ DialogDirector
 ### 8. 触摸
 
 唯一在用的触摸层是全局自动加载 `TouchInput`（`scene/global/touch_input.tscn` + `touch_input.gd`）：
-收到触摸事件时，左下角摇杆（`Control/VirtualJoystick`）和右下角 Z / X / C 三个 `TouchScreenButton`
-（`accept / cancel / skip`）会**一起**显示；收到键盘 / 手柄输入时收起，并松开触摸按下的 action，避免幽灵输入。
+收到触摸事件时，左下角摇杆（`Control/VirtualJoystick`）和右下角四个 `TouchScreenButton`
+（`accept / cancel / skip / slow`，共用 `assets/sprites/UI/TouchButtons.png` 图集）会**一起**显示；
+收到键盘 / 手柄输入时收起，并松开触摸按下的 action，避免幽灵输入。
 `sub_battle.tscn` 以前自带的 `TouchControls` 叠层已经移除，这个节点现在只叫 `FadeLayer`、只留黑幕 `ColorRect`。
-`scripts/UI/touch_controls.gd` 是旧实现，场景已经不再挂载。因为最终读到的还是 `Input` 的 action，
-摇杆、键盘、回放三者天然共存，回放不需要为触摸做任何特判。
+摇杆输出的是模拟量 strength，`BattleInput` 采样时按 `tan(22.5°)` 吸附到最近的 4 / 8 方向，
+避免推正上方时左右轴的一点分量被当成斜向。`scripts/UI/touch_controls.gd` 是旧实现，场景已经不再挂载，
+它引用的旧按键贴图也已经删除。因为最终读到的还是 `Input` 的 action，摇杆、键盘、回放三者天然共存，
+回放不需要为触摸做任何特判。
 
 ## 怎么加东西
 
@@ -405,10 +411,10 @@ line.enemy_index = 0
 | `RngTest.tscn` | `BattleRNG` 的种子 / 序列性质 |
 | `TickTest.tscn` | 子弹、计时器是否真的按物理帧走 |
 | `InputTest.tscn` | `BattleClock` / `BattleInput` 的模式、重复输入、方向向量 |
-| `BgmStateTest.tscn` | `BGM` 的 play/stop 状态复位、淡出与换歌的竞态、`set_slow` 途中换歌 |
+| `BgmStateTest.tscn` | `BGM` 的 play/stop 状态复位、淡出与换歌的竞态、`set_slow` 途中换歌、`enqueue()` 队列续播 |
 | `SceneCheck.tscn` | 五个战斗场景能否加载、全局 `TouchInput` 是否就位、场景里有没有旧的 `TouchControls` 叠层、旧节点路径是否还有效 |
-| `TouchInputSim.tscn` | 无头合成触摸事件，验全局 `TouchInput`：摇杆四方向 / 三个功能键 / 双指 / 键鼠收起 / 无幽灵输入 |
-| `TouchControlsSim.tscn` | 旧 `TouchControls` 类的自测（保留，场景已不使用） |
+| `TouchInputSim.tscn` | 无头合成触摸事件，验全局 `TouchInput`：摇杆四方向 / 四个功能键 / 双指 / 键鼠收起 / 无幽灵输入 |
+| `TouchControlsSim.tscn` | 旧 `TouchControls` 类的自测（旧按键贴图已删，当前跑不起来，仅留作参考） |
 | `PortraitTest.tscn` | 立绘拆图、`AnimatedTexture` 每实例独立 |
 | `TouhouBulletShowcase.tscn` | 所有弹型 × 黑白的展示图 + 判定圈 |
 | `ReplayListProbe.tscn` | 量 `list_replays()` 和读档耗时（坏档保护） |
@@ -424,9 +430,8 @@ line.enemy_index = 0
 ## 已知问题 / TODO
 
 - **第 2 章没做**：`level2.tscn` 只有战斗骨架和 BGM，没有 `BattleData`。
-- **第 0 章教程还在重做**：7 个回合已经能跑，但还没有结局，最后一轮结束后会停在最后一轮反复；
-  主菜单里也还没有 Eanaro 的按钮（`_on_eanaro_label_pressed()` 在，但节点不在场景里），现在要玩得直接 F6 跑
-  `scene/battle/levels/level0/level0.tscn`。
+- **第 0 章教程还在重做**：7 个回合已经能跑，主菜单的 **E** 按钮也能进；但还没有结局，最后一轮结束后会停在最后一轮反复。
+  后半段 `scene/battle/levels/level0/level0_s2.tscn` 已经有场景、1 个回合、Warp 3D 背景和前奏 BGM，但还没接进主流程。
 - **第 0 章的调试 UI 还开着**：右上角「回合 / 应用」那个 `ScreenLayer/debug`，发布前要隐藏。
 - **主菜单的 `Practice` 其实是切难度**：按一次 `Global.difficulty` 循环 +1，只在控制台打印，界面上看不到当前难度。
   `Settings` 是空实现。

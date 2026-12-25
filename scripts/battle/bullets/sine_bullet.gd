@@ -11,6 +11,7 @@ var _elapsed: float = 0.0
 var _phase: float
 
 func _ready() -> void:
+	super._ready()
 	var raw := asin(clampf((position.x - center_x) / amplitude, -1.0, 1.0))
 	_phase = raw if move_right else PI - raw
 

@@ -2,7 +2,7 @@ extends Node
 
 ## 场景验收：把战斗场景都实例化一遍，检查
 ##   1) 场景能加载、没有解析错误
-##   2) 全局触摸层 TouchInput（autoload）在，摇杆 / 三个功能键接线正确
+##   2) 全局触摸层 TouchInput（autoload）在，摇杆 / 四个功能键接线正确
 ##   3) 场景里不再挂旧的 TouchControls 叠层（否则会和全局 TouchInput 重叠成两套摇杆）
 ##   4) 旧节点路径（black = ...ColorRect）还能解析
 ## 触摸事件本身的行为测试见 tools/TouchInputSim.tscn。
@@ -50,11 +50,11 @@ func _check_touch_input() -> void:
 		_ok(vj.mouse_filter != Control.MOUSE_FILTER_IGNORE, "摇杆没收不到输入（mouse_filter 正确）")
 	var buttons: Array = control_2.get_children().filter(func(c): return c is TouchScreenButton)
 	print("    功能键: ", buttons.map(func(b): return b.name + "->" + b.action))
-	_ok(buttons.size() == 3, "三个功能键都在（Z / X / C）")
-	if buttons.size() == 3:
+	_ok(buttons.size() == 4, "四个功能键都在（accept / cancel / skip / slow）")
+	if buttons.size() == 4:
 		var actions := buttons.map(func(b): return b.action)
-		_ok("accept" in actions and "cancel" in actions and "skip" in actions,
-				"三个键分别接了 accept / cancel / skip")
+		_ok("accept" in actions and "cancel" in actions and "skip" in actions and "slow" in actions,
+				"四个键分别接了 accept / cancel / skip / slow")
 	_ok(not control.visible and not control_2.visible, "摇杆和功能键初始都收起（触摸后再显示）")
 
 

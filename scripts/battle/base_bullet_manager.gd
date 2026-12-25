@@ -105,8 +105,11 @@ func spawn_base_bullet(pos: Vector2, direction: Vector2, speed: float = 300,life
 	var bullet = BASE_BULLET.instantiate() as BaseBullet
 	bullet.position = pos
 	bullet.manager=self
-	bullet.direction=direction
-	bullet.speed=speed
+	if bullet.get("direction")==null or bullet.get("speed")==null:
+		push_warning("尝试生成没有带direction或speed的子弹")
+	else:
+		bullet.direction=direction
+		bullet.speed=speed
 	bullet.lifetime=lifetime
 	
 	add_child(bullet)
@@ -136,26 +139,88 @@ func spawn_bullet_packed(packed:PackedScene):
 
 
 
-func spawn_bullet_fan(origin: Vector2, dir: Vector2, spread: float, count: int, speed: float = 300, even:bool=false):
+func spawn_bullet_fan(origin: Vector2, dir: Vector2, spread: float, count: int, speed: float = 300, even:bool=false,lifetime:float=16)->Array[BaseBullet]:
+	var group:Array[BaseBullet]
 	if even and count>0:
 		dir=dir.rotated(spread / float(count - 1)/2)
 		for i in range(count-1): 
 			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
-			spawn_base_bullet(origin, angle, speed)
+			group.append(spawn_base_bullet(origin, angle, speed,lifetime))
 	else:
 		for i in range(count):
 			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
-			spawn_base_bullet(origin, angle, speed)
+			group.append(spawn_base_bullet(origin, angle, speed,lifetime))
+	return group
 
-func spawn_bullet_circle(center: Vector2, count: int, speed: float = 300, bscale:Vector2=Vector2.ONE, offset_angle: float = 0.0,change_rotate:bool=true):
+func spawn_bullet_fan_packed(packed:PackedScene,origin: Vector2, dir: Vector2, spread: float, count: int, speed: float = 300, even:bool=false,lifetime:float=16)->Array[BaseBullet]:
+	var group:Array[BaseBullet]
+	if even and count>0:
+		dir=dir.rotated(spread / float(count - 1)/2)
+		for i in range(count-1): 
+			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
+			var bullet = packed.instantiate() as BaseBullet
+			bullet.position = origin
+			bullet.manager=self
+			if bullet.get("direction")==null or bullet.get("speed")==null:
+				push_warning("尝试生成没有带direction或speed的子弹")
+			else:
+				bullet.direction=angle
+				bullet.speed=speed
+			bullet.lifetime=lifetime
+			add_child(bullet)
+			bullets.append(bullet)
+			group.append(bullet)
+
+	else:
+		for i in range(count):
+			var angle = dir.rotated((i - (count - 1) / 2.0) * spread / float(count - 1))
+			var bullet = packed.instantiate() as BaseBullet
+			bullet.position = origin
+			bullet.manager=self
+			if bullet.get("direction")==null or bullet.get("speed")==null:
+				push_warning("尝试生成没有带direction或speed的子弹")
+			else:
+				bullet.direction=angle
+				bullet.speed=speed
+			bullet.lifetime=lifetime
+			add_child(bullet)
+			bullets.append(bullet)
+			group.append(bullet)
+	return group
+
+func spawn_bullet_circle(center: Vector2, count: int, speed: float = 300, offset_angle: float = 0.0, bscale:Vector2=Vector2.ONE,change_rotate:bool=false,lifetime:float=16)->Array[BaseBullet]:
+	var group:Array[BaseBullet]
 	var step = TAU / count
 	for i in range(count):
 		var dir = Vector2.RIGHT.rotated(i * step + offset_angle)
-		var a=spawn_base_bullet(center, dir, speed)
+		var a=spawn_base_bullet(center, dir, speed,lifetime)
 		if change_rotate:
 			a.rotation=i * step + offset_angle-PI/2
 		a.scale=bscale
+		group.append(a)
+	return group
 
+func spawn_bullet_circle_packed(packed:PackedScene,center: Vector2, count: int, speed: float = 300, offset_angle: float = 0.0, bscale:Vector2=Vector2.ONE,change_rotate:bool=false,lifetime:float=16)->Array[BaseBullet]:
+	var group:Array[BaseBullet]
+	var step = TAU / count
+	for i in range(count):
+		var dir = Vector2.RIGHT.rotated(i * step + offset_angle)
+		var bullet = packed.instantiate() as BaseBullet
+		bullet.position = center
+		bullet.manager=self
+		if bullet.get("direction")==null or bullet.get("speed")==null:
+			push_warning("尝试生成没有带direction或speed的子弹")
+		else:
+			bullet.direction=dir
+			bullet.speed=speed
+		bullet.lifetime=lifetime
+		if change_rotate:
+			bullet.rotation=i * step + offset_angle-PI/2
+		bullet.scale=bscale
+		add_child(bullet)
+		bullets.append(bullet)
+		group.append(bullet)
+	return group
 
 # ── 战斗框 ──
 

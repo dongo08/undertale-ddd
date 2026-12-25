@@ -3,6 +3,7 @@ class_name BreakableBullet
 
 
 func _ready() -> void:
+	super._ready()
 	area_entered.connect(_on_area_entered)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

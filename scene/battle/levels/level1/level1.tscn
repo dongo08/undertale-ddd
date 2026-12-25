@@ -796,7 +796,7 @@ tracks/19/keys = {
 "times": PackedFloat32Array(6.766667),
 "transitions": PackedFloat32Array(1),
 "values": [{
-"args": [6.0, 0.8],
+"args": [32.0, 0.8],
 "method": &"shake_screen"
 }]
 }

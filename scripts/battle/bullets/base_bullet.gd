@@ -17,17 +17,21 @@ enum Type{
 var is_shielded:bool=false
 var manager: BaseEnemyTurnManager
 
+var _sprite_cache:Sprite2D
+var _rect_cache:Rect2
+
+func _ready() -> void:
+	for i in get_children():
+		if i is Sprite2D:
+			_sprite_cache=i
+			break
+	_rect_cache=get_visible_rect()
 func _physics_process(delta: float) -> void:
 	lifetime-=delta
 	if lifetime<0:
 		clear()
 	if autofree:
-		var texture:Sprite2D
-		for i in get_children():
-			if i is Sprite2D:
-				texture=i
-				break
-		if texture and !(Rect2(position+texture.get_rect().position,texture.get_rect().size)).intersects(get_visible_rect()):
+		if _sprite_cache and !(Rect2(position+_sprite_cache.get_rect().position,_sprite_cache.get_rect().size)).intersects(_rect_cache):
 			clear()
 
 func disable_collision():

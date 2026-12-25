@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ExpressionSet" format=3 uid="uid://b373oogxfq6xe"]
+
+[ext_resource type="Texture2D" uid="uid://c1nfc3blbpul3" path="res://assets/sprites/levels/level0/enemy/Eanaros2-1.png" id="1_tndo3"]
+[ext_resource type="Texture2D" uid="uid://dfn416boikh4r" path="res://assets/sprites/levels/level0/enemy/Eanaros2-2.png" id="2_d2wlo"]
+[ext_resource type="Texture2D" uid="uid://dcqyp7c3d1g4e" path="res://assets/sprites/levels/level0/enemy/Eanaros2-3.png" id="3_b3jv0"]
+[ext_resource type="Script" uid="uid://ikogmmn2rxlf" path="res://scripts/dialog/expression_set.gd" id="3_tspua"]
+[ext_resource type="Texture2D" uid="uid://rh82nxtl3vm0" path="res://assets/sprites/levels/level0/enemy/Eanaros2-5.png" id="4_l718f"]
+[ext_resource type="Texture2D" uid="uid://dk455myw78akr" path="res://assets/sprites/levels/level0/enemy/Eanaros2-4.png" id="5_l70vc"]
+
+[sub_resource type="AnimatedTexture" id="AnimatedTexture_tndo3"]
+frames = 4
+frame_0/texture = ExtResource("1_tndo3")
+frame_0/duration = 0.5
+frame_1/texture = ExtResource("2_d2wlo")
+frame_1/duration = 0.5
+frame_2/texture = ExtResource("3_b3jv0")
+frame_2/duration = 0.5
+frame_3/texture = ExtResource("2_d2wlo")
+frame_3/duration = 0.5
+
+[resource]
+resource_name = "eanaro_expressions"
+script = ExtResource("3_tspua")
+expressions = Dictionary[String, Texture2D]({
+"ATTACK": ExtResource("4_l718f"),
+"BUILD_UP": ExtResource("5_l70vc"),
+"NORMAL": SubResource("AnimatedTexture_tndo3")
+})

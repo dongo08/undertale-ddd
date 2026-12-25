@@ -42,7 +42,7 @@ func generate_circle_bullet():
 	for i in range(6):
 		for j in range(-1,2,2):
 			var pos=pos0+Vector2(j*(100+BattleRNG.randf_range(0,100)),BattleRNG.randf_range(-100,100))
-			spawn_bullet_circle(pos,32,200,Vector2.ONE*0.5)
+			spawn_bullet_circle(pos,32,200,0.0,Vector2.ONE*0.5,true)
 			play_sound(SE_TAN_02,0,-6)
 			await wait(0.18)
 

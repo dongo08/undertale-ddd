@@ -42,8 +42,12 @@ func generate_circle_bullet():
 	for i in range(112):
 		var speed:float=200
 		for k in range(16):
-			spawn_7_bullet(pos1,Vector2.RIGHT.rotated(bullet_interval*k+bullet_interval/2.5),speed,true)
-			spawn_7_bullet(pos2,Vector2.RIGHT.rotated(bullet_interval*k-bullet_interval/2.5),speed,false)
+			var b=spawn_7_bullet(pos1,Vector2.RIGHT.rotated(bullet_interval*k+bullet_interval/2.5),speed,true)
+			if b.direction.angle()<0:
+				b.disable_collision()
+			b=spawn_7_bullet(pos2,Vector2.RIGHT.rotated(bullet_interval*k-bullet_interval/2.5),speed,false)
+			if b.direction.angle()>PI:
+				b.disable_collision()
 		play_sound(SE_TAN_00,0,-6)
 		await wait(0.12)
 	await wait(2)

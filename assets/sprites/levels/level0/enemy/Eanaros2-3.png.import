@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2mqtlitwe4l4"
-path="res://.godot/imported/spr_test_cbutton_2.png-fb14909b6c9e5ab90e58578c55e89fc1.ctex"
+uid="uid://dcqyp7c3d1g4e"
+path="res://.godot/imported/Eanaros2-3.png-d5dc37d439cc6668dbd0fa4bbdbf81db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/UI/spr_test_cbutton_2.png"
-dest_files=["res://.godot/imported/spr_test_cbutton_2.png-fb14909b6c9e5ab90e58578c55e89fc1.ctex"]
+source_file="res://assets/sprites/levels/level0/enemy/Eanaros2-3.png"
+dest_files=["res://.godot/imported/Eanaros2-3.png-d5dc37d439cc6668dbd0fa4bbdbf81db.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

@@ -18,6 +18,10 @@ const ACTIONS: Array[StringName] = [
 ## 菜单按住不放的重复节奏（物理帧）：先等 21 帧，然后每 4 帧一次
 const REPEAT_DELAY_TICKS := 21
 const REPEAT_INTERVAL_TICKS := 4
+## 方向吸附阈值：tan(22.5°) ≈ 0.414。小于这个比例的轴分量不算真的斜向。
+## VirtualJoystick 是模拟量，推正上方时左右轴仍可能带一点非零 strength；
+## 只按 `is_action_pressed()` 会把这点分量也算成按下，结果只能左上、不能纯上。
+const DIR_SNAP_RATIO := 0.4142135624
 
 var mode: Mode = Mode.LIVE
 
@@ -83,9 +87,24 @@ func progress_ticks() -> int:
 
 func _sample_device() -> int:
 	var mask := 0
-	for i in ACTIONS.size():
+	# accept / cancel / skip / slow 仍按"按下 / 没按下"处理
+	for i in range(4, ACTIONS.size()):
 		if Input.is_action_pressed(ACTIONS[i]):
 			mask |= 1 << i
+	# 摇杆是带 strength 的模拟量：用两轴强度差取方向，再按 tan(22.5°) 吸附到最近的
+	# 4 / 8 方向 —— 只有明显斜向才同时按下两个方向。
+	var horizontal := Input.get_action_strength(&"right") - Input.get_action_strength(&"left")
+	var vertical := Input.get_action_strength(&"down") - Input.get_action_strength(&"up")
+	if absf(horizontal) >= absf(vertical) * DIR_SNAP_RATIO:
+		if horizontal > 0.0:
+			mask |= 1 << ACTIONS.find(&"right")
+		elif horizontal < 0.0:
+			mask |= 1 << ACTIONS.find(&"left")
+	if absf(vertical) >= absf(horizontal) * DIR_SNAP_RATIO:
+		if vertical > 0.0:
+			mask |= 1 << ACTIONS.find(&"down")
+		elif vertical < 0.0:
+			mask |= 1 << ACTIONS.find(&"up")
 	return mask
 
 

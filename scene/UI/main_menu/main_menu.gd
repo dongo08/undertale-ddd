@@ -36,8 +36,10 @@ func _on_start_label_pressed() -> void:
 
 
 func _on_eanaro_label_pressed() -> void:
-	确定.play()
-	Global.change_scene_to_packed(EANARO_BATTLE)
+	if !changing:
+		确定.play()
+		Global.change_scene_to_packed(EANARO_BATTLE)
+		changing=true
 
 
 ## Practice 按钮：切难度（以前这个回调没实现，按下去会报错）

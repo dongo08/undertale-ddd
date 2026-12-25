@@ -148,11 +148,9 @@ func _ready() -> void:
 		enemy_turn_start()
 		
 func action_start():
-	if is_instance_valid(purple_lane_field):
-		exit_purple_soul()
 	# 行动菜单里永远是红魂：绿魂 / 黄魂 / 蓝魂回合结束后不能把颜色和移动方式带回菜单。
-	if soul.type != Soul.Type.RED:
-		soul.type = Soul.Type.RED
+	#if soul.type != Soul.Type.RED:
+	#	soul.type = Soul.Type.RED
 	soul.show()
 	battle_frame_text.show_dialog([battle_data.rounds[round_index].battleframe_text])
 	#button_index=0
@@ -244,6 +242,7 @@ func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
 		shield_1.monitoring=false
 	if green_area:
 		green_area.hide()
+	_remove_purple_lane()
 	
 	_display_button()
 	
@@ -666,13 +665,16 @@ func enter_purple_soul(center: Vector2, angle_deg: float, offsets: Array[float],
 
 ## Remove the purple strings and return the soul to red.
 func exit_purple_soul() -> void:
-	if is_instance_valid(purple_lane_field):
-		purple_lane_field.queue_free()
-	purple_lane_field = null
+	_remove_purple_lane()
 	if soul:
 		soul.type = Soul.Type.RED
 		soul.purple_active = false
 		soul.move_init()
+		
+func _remove_purple_lane():
+	if is_instance_valid(purple_lane_field):
+		purple_lane_field.queue_free()
+	purple_lane_field = null
 func set_battleframe_polygon_trans(polygon:PackedVector2Array=[Vector2(28.0,288.0),Vector2(612.0,288.0),Vector2(612.0,420.0),Vector2(28.0,420.0)],duration:float=0.8,trans:Tween.TransitionType=Tween.TransitionType.TRANS_QUAD,ease:Tween.EaseType=Tween.EaseType.EASE_OUT):
 	if polygon_tween and polygon_tween.is_running():
 		polygon_tween.kill()

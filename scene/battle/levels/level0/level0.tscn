@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2a7nq68dwqt4"]
 
 [ext_resource type="FontFile" uid="uid://ikbkbdwpo0mf" path="res://assets/font/普通字体.ttf" id="1_g22yc"]
-[ext_resource type="Script" uid="uid://de5jekqn7gcv0" path="res://scene/battle/levels/level0/battle.gd" id="2_4kav6"]
+[ext_resource type="Script" uid="uid://de5jekqn7gcv0" path="res://scene/battle/levels/level0/level0.gd" id="2_4kav6"]
 [ext_resource type="Resource" uid="uid://cqtu5qeryte2w" path="res://resource/battle_data/level0.tres" id="3_y61xp"]
 [ext_resource type="PackedScene" uid="uid://bn43oxp12t87k" path="res://scene/battle/battle_frame/battle_frame_text.tscn" id="4_sn8sr"]
 [ext_resource type="Texture2D" uid="uid://csybyahr73v5b" path="res://assets/sprites/levels/level0/enemy/eanaro_tutorial_idle.png" id="5_7ynkv"]
@@ -35,6 +35,8 @@
 [ext_resource type="PackedScene" uid="uid://4elr5pr674ya" path="res://scene/battle/player_status_panel.tscn" id="29_64mcq"]
 [ext_resource type="AudioStream" uid="uid://e53c5hhn7q4d" path="res://assets/sounds/UI/soul/snd_bell.wav" id="29_gcclh"]
 [ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="30_5t751"]
+[ext_resource type="Texture2D" uid="uid://cs6icvucl4a0v" path="res://assets/sprites/levels/level0/BG/bg.png" id="30_yivwq"]
+[ext_resource type="Script" uid="uid://cnb3f3cq4ujup" path="res://scene/battle/levels/level0/bg1.gd" id="31_gcpdy"]
 
 [sub_resource type="Theme" id="Theme_14cdr"]
 RichTextLabel/fonts/normal_font = ExtResource("1_g22yc")
@@ -75,17 +77,20 @@ size = Vector2(60, 6)
 
 [sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hvjb1"]
+blend_mode = 1
+
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ashne"]
 
 [sub_resource type="Curve" id="Curve_qglns"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.49487555, 0.69729733), 3.7478302, -6.768469, 0, 0, Vector2(0.7554905, 0.039473653), -0.36934268, -0.36934268, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.30733946, 0.706235), -3.0136828, -3.0136828, 0, 0, Vector2(0.7554905, 0.039473653), -0.54727197, -0.54727197, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="CurveTexture" id="CurveTexture_ty5tm"]
 curve = SubResource("Curve_qglns")
 
 [sub_resource type="Curve" id="Curve_re73w"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.2532943, 1), 5.320665, -4.4097548, 0, 0, Vector2(0.5065886, 0), 0.0, 0.0, 0, 0, Vector2(0.84773064, 0.25135142), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.24836174, 0.76139086), 5.320665, -4.4097548, 0, 0, Vector2(0.5065886, 0), 0.0, 0.0, 0, 0, Vector2(0.73328966, 0.1306954), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 5
 
 [sub_resource type="Curve" id="Curve_6e8jg"]
@@ -94,7 +99,7 @@ point_count = 3
 
 [sub_resource type="Curve" id="Curve_wynfb"]
 _limits = [-1.0, 1.0, 0.0, 1.0]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.25768667, 0.0105262995), 0.0, 0.0, 0, 0, Vector2(0.49926794, -0.25263155), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.7146282), 0.0, 0.0, 0, 0, Vector2(0.25768667, 0.0105262995), 0.0, 0.0, 0, 0, Vector2(0.49926794, -0.25263155), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="CurveXYZTexture" id="CurveXYZTexture_2t48w"]
@@ -103,7 +108,7 @@ curve_y = SubResource("Curve_6e8jg")
 curve_z = SubResource("Curve_wynfb")
 
 [sub_resource type="Curve" id="Curve_74ugx"]
-_data = [Vector2(0, 1), 0.0, -3.0369344, 0, 0, Vector2(0.5036603, 0.2368421), -0.9267819, 0.7604249, 0, 0, Vector2(0.7364568, 0.39736837), 0.0, 0.0, 0, 0, Vector2(0.99999, 0.36052626), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, -3.0369344, 0, 0, Vector2(0.4986894, 0.48800957), 0.0, 0.0, 0, 0, Vector2(0.75032765, 0.7206235), 0.0, 0.0, 0, 0, Vector2(0.99999, 0.36052626), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 5
 
 [sub_resource type="CurveTexture" id="CurveTexture_kcexb"]
@@ -118,8 +123,8 @@ rotation_velocity_3d_min = Vector3(100, 100, 200)
 rotation_velocity_3d_max = Vector3(110, 110, 210)
 rotation_velocity_3d_curve = SubResource("CurveXYZTexture_2t48w")
 gravity = Vector3(0, 0, 0)
-scale_min = 2.5
-scale_max = 2.8
+scale_min = 1.6999999
+scale_max = 1.8
 scale_curve = SubResource("CurveTexture_kcexb")
 alpha_curve = SubResource("CurveTexture_ty5tm")
 
@@ -403,13 +408,19 @@ follow_viewport_enabled = true
 
 [node name="bg" type="Node2D" parent="bg" unique_id=1557248807]
 
+[node name="Sprite2D" type="Sprite2D" parent="bg/bg" unique_id=1750978885]
+material = SubResource("CanvasItemMaterial_hvjb1")
+position = Vector2(320, 240)
+texture = ExtResource("30_yivwq")
+script = ExtResource("31_gcpdy")
+
 [node name="GPUParticles2D" type="GPUParticles2D" parent="bg/bg" unique_id=816792413]
 material = SubResource("CanvasItemMaterial_ashne")
 position = Vector2(320, 240)
-amount = 120
+amount = 60
 texture = ExtResource("25_wnq14")
-lifetime = 32.0
-preprocess = 24.0
+lifetime = 10.0
+preprocess = 10.0
 fixed_fps = 60
 interpolate = false
 process_material = SubResource("ParticleProcessMaterial_wt34f")

@@ -13,5 +13,5 @@ func start():
 		bullet.hit_destory=false
 		bullet.scale=Vector2(0.5,6)
 		await wait(2)
-	await wait(3)
+	await wait(1)
 	end()

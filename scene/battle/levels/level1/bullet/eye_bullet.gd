@@ -13,6 +13,7 @@ var _y_dist:float
 var _elapsed:float=0.0
 
 func _ready() -> void:
+	super._ready()
 	var x_dist:float
 	var y_dist:float
 	if is_up:

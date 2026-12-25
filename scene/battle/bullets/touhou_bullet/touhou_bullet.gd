@@ -227,6 +227,8 @@ func _ready() -> void:
 		_collision.name = "CollisionShape2D"
 		add_child(_collision)
 	_refresh()
+	# 放在最后：BaseBullet._ready() 会缓存 Sprite2D，new() 的补节点要先建好
+	super._ready()
 
 
 func _physics_process(delta: float) -> void:

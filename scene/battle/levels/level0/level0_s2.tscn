@@ -1,0 +1,383 @@
+[gd_scene format=3 uid="uid://cq11mn75rwrnw"]
+
+[ext_resource type="FontFile" uid="uid://ikbkbdwpo0mf" path="res://assets/font/普通字体.ttf" id="1_oyrok"]
+[ext_resource type="Script" uid="uid://dak5xg8h7wbil" path="res://scene/battle/levels/level0/level_0_s2.gd" id="2_vt1yj"]
+[ext_resource type="Resource" uid="uid://cc8vnrg5rvoeb" path="res://resource/battle_data/level0_s2.tres" id="3_jt81b"]
+[ext_resource type="PackedScene" uid="uid://bn43oxp12t87k" path="res://scene/battle/battle_frame/battle_frame_text.tscn" id="4_dgw3m"]
+[ext_resource type="Texture2D" uid="uid://c1nfc3blbpul3" path="res://assets/sprites/levels/level0/enemy/Eanaros2-1.png" id="5_25qt4"]
+[ext_resource type="Script" uid="uid://bak4twd7ph5ti" path="res://scene/battle/enemy_illustration.gd" id="6_h8ay0"]
+[ext_resource type="Texture2D" uid="uid://dfn416boikh4r" path="res://assets/sprites/levels/level0/enemy/Eanaros2-2.png" id="6_oyrok"]
+[ext_resource type="Texture2D" uid="uid://dcqyp7c3d1g4e" path="res://assets/sprites/levels/level0/enemy/Eanaros2-3.png" id="7_mpbve"]
+[ext_resource type="Script" uid="uid://crt3y1sc42aqe" path="res://scripts/dialog/dialog_director.gd" id="8_btiyy"]
+[ext_resource type="Resource" uid="uid://b373oogxfq6xe" path="res://resource/portraits/eanaro_s2_expressions.tres" id="9_ivhf0"]
+[ext_resource type="Texture2D" uid="uid://ky0glcmhfiq3" path="res://assets/sprites/UI/battle_screen/spr_blconwdshrt_0.png" id="9_k04c3"]
+[ext_resource type="Script" uid="uid://6oxqy74sbkkx" path="res://scene/battle/battle_frame/dialog_panel.gd" id="10_rath6"]
+[ext_resource type="Script" uid="uid://q80gar0bkm78" path="res://scripts/typewriter_label.gd" id="11_1s5wa"]
+[ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="12_xf0jc"]
+[ext_resource type="Script" uid="uid://bxxkmygk51k30" path="res://scene/battle/battle_frame/battle_frame_border.gd" id="13_tugis"]
+[ext_resource type="PackedScene" uid="uid://b5ry1mecij7jb" path="res://scene/battle/battle_frame/attack_bar.tscn" id="14_fuxvx"]
+[ext_resource type="Texture2D" uid="uid://c31jdjfibookt" path="res://assets/sprites/UI/battle_screen/SOUL/spr_arena.png" id="15_x43nh"]
+[ext_resource type="Script" uid="uid://bno7omj877oh3" path="res://scene/battle/soul/shield.gd" id="16_lhnvn"]
+[ext_resource type="Texture2D" uid="uid://cvf2p2lfiuwxj" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_0.png" id="17_yu8e4"]
+[ext_resource type="Texture2D" uid="uid://dxngs3qfjrx7q" path="res://assets/sprites/UI/battle_screen/SOUL/spr_shield/spr_shield_1.png" id="18_7h3r1"]
+[ext_resource type="Texture2D" uid="uid://badvkitid30pw" path="res://assets/sprites/UI/battle_screen/spr_fightbt_center_1.png" id="19_y52iv"]
+[ext_resource type="Script" uid="uid://4qp8jj5pw28t" path="res://scene/battle/action_button.gd" id="20_qw3tp"]
+[ext_resource type="Texture2D" uid="uid://bsqjsm41smset" path="res://assets/sprites/UI/battle_screen/spr_actbt_center_0.png" id="21_cy5vv"]
+[ext_resource type="Texture2D" uid="uid://3c3lvhsqifwx" path="res://assets/sprites/UI/battle_screen/spr_itembt_0.png" id="22_urob4"]
+[ext_resource type="Texture2D" uid="uid://6jjmmkw7g1v6" path="res://assets/sprites/UI/battle_screen/spr_sparebt_0.png" id="23_yts05"]
+[ext_resource type="AudioStream" uid="uid://bxr8labkw3e11" path="res://assets/sounds/UI/menu/snd_squeak.wav" id="24_qjpmi"]
+[ext_resource type="AudioStream" uid="uid://c0m2og28em48w" path="res://assets/sounds/UI/menu/snd_select.wav" id="25_fth4a"]
+[ext_resource type="AudioStream" uid="uid://b0exrudoitwdv" path="res://assets/sounds/UI/text/SND_TXT1.wav" id="26_brack"]
+[ext_resource type="AudioStream" uid="uid://dnmmmmckfe2ai" path="res://assets/sounds/UI/soul/snd_heal_c.wav" id="27_8im8g"]
+[ext_resource type="AudioStream" uid="uid://d358vjelxwsit" path="res://assets/sounds/battle/snd_vaporized.wav" id="28_6apjv"]
+[ext_resource type="AudioStream" uid="uid://e53c5hhn7q4d" path="res://assets/sounds/UI/soul/snd_bell.wav" id="29_i1kn7"]
+[ext_resource type="PackedScene" uid="uid://b1x81gqerbhh2" path="res://scene/battle/levels/level0/background/gird.tscn" id="30_vt1yj"]
+[ext_resource type="Script" uid="uid://cm2nafd4b2pyk" path="res://scene/battle/levels/level0/sub_viewport_container.gd" id="30_xwlfi"]
+[ext_resource type="PackedScene" uid="uid://4elr5pr674ya" path="res://scene/battle/player_status_panel.tscn" id="36_bh0la"]
+[ext_resource type="Script" uid="uid://md1qx02qqsy2" path="res://scene/battle/battle_camera.gd" id="37_2kdxo"]
+
+[sub_resource type="Theme" id="Theme_14cdr"]
+RichTextLabel/fonts/normal_font = ExtResource("1_oyrok")
+
+[sub_resource type="AnimatedTexture" id="AnimatedTexture_bhn3h"]
+frames = 4
+frame_0/texture = ExtResource("5_25qt4")
+frame_0/duration = 0.5
+frame_1/texture = ExtResource("6_oyrok")
+frame_1/duration = 0.5
+frame_2/texture = ExtResource("7_mpbve")
+frame_2/duration = 0.5
+frame_3/texture = ExtResource("6_oyrok")
+frame_3/duration = 0.5
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_htemk"]
+texture = ExtResource("9_k04c3")
+texture_margin_left = 40.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_gcpdy"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_66pxn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_yu8e4")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_7h3r1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_yu8e4")
+}],
+"loop": 0,
+"name": &"shield",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jvalp"]
+size = Vector2(60, 6)
+
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_6jj7y"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_xwlfi"]
+viewport_path = NodePath("bg/SubViewport")
+
+[sub_resource type="Environment" id="Environment_u0ya7"]
+background_mode = 3
+glow_enabled = true
+
+[node name="Control" type="Control" unique_id=55133942 node_paths=PackedStringArray("fight_button", "act_button", "item_button", "mercy_button", "soul", "attack_bar", "battle_frame_text", "battle_frame_border", "shield_1", "green_area", "enemy_illustrations", "dialog_director", "button_container", "debug_round_input", "player_status", "overlay", "battle_camera", "squeak_player", "select_player", "bullet_player", "enemy_dead_player", "snd_heal", "snd_bell")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_14cdr")
+script = ExtResource("2_vt1yj")
+battle_data = ExtResource("3_jt81b")
+fight_button = NodePath("buttons/FightButton")
+act_button = NodePath("buttons/ActButton")
+item_button = NodePath("buttons/ItemButton")
+mercy_button = NodePath("buttons/MercyButton")
+soul = NodePath("Soul")
+attack_bar = NodePath("BattleFrame/Attack")
+battle_frame_text = NodePath("BattleFrameText")
+battle_frame_border = NodePath("BattleFrame/FrameBorder")
+shield_1 = NodePath("BattleFrame/GreenArea/Shield")
+green_area = NodePath("BattleFrame/GreenArea")
+enemy_illustrations = [NodePath("Eanaro1")]
+dialog_director = NodePath("DialogDirector")
+button_container = NodePath("buttons")
+debug_round_input = NodePath("ScreenLayer/debug/HBoxContainer/SpinBox")
+player_status = NodePath("ScreenLayer/player_status")
+overlay = NodePath("Overlay")
+battle_camera = NodePath("BattleCamera")
+squeak_player = NodePath("Audio/SqueakPlayer")
+select_player = NodePath("Audio/SelectPlayer")
+bullet_player = NodePath("Audio/BulletPlayer")
+enemy_dead_player = NodePath("Audio/EnemyDead")
+snd_heal = NodePath("Audio/SndHealC")
+snd_bell = NodePath("Audio/SndBell")
+
+[node name="BattleFrameText" parent="." unique_id=638351971 node_paths=PackedStringArray("master") instance=ExtResource("4_dgw3m")]
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+master = NodePath("..")
+
+[node name="Eanaro1" type="Sprite2D" parent="." unique_id=1970804983 node_paths=PackedStringArray("dialog_source")]
+position = Vector2(320, 150)
+scale = Vector2(1.5, 1.5)
+texture = SubResource("AnimatedTexture_bhn3h")
+offset = Vector2(3, 3)
+script = ExtResource("6_h8ay0")
+expressions = ExtResource("9_ivhf0")
+dialog_source = NodePath("../PanelContainer")
+metadata/_custom_type_script = "uid://bak4twd7ph5ti"
+
+[node name="DialogDirector" type="Node" parent="." unique_id=393206742 node_paths=PackedStringArray("panels")]
+script = ExtResource("8_btiyy")
+panels = [NodePath("../PanelContainer")]
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=174031416 node_paths=PackedStringArray("dialog_label")]
+layout_mode = 0
+offset_left = 359.0
+offset_top = 36.0
+offset_right = 628.0
+offset_bottom = 174.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_htemk")
+script = ExtResource("10_rath6")
+dialog_label = NodePath("DialogText")
+
+[node name="DialogText" type="RichTextLabel" parent="PanelContainer" unique_id=745890034 node_paths=PackedStringArray("snd_txt")]
+clip_contents = false
+layout_mode = 2
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_constants/line_separation = 8
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
+text = "if your soul is greenif your soul is greenif your soul is greenif your soul is green"
+scroll_active = false
+visible_characters_behavior = 1
+script = ExtResource("11_1s5wa")
+snd_txt = NodePath("../../Audio/SndTxt2")
+
+[node name="Soul" parent="." unique_id=172666121 node_paths=PackedStringArray("game") instance=ExtResource("12_xf0jc")]
+position = Vector2(63, 324)
+game = NodePath("..")
+
+[node name="BattleFrame" type="Node2D" parent="." unique_id=1053110815]
+z_index = 1
+
+[node name="FrameBorder" type="AnimatableBody2D" parent="BattleFrame" unique_id=178722229 node_paths=PackedStringArray("collision")]
+position = Vector2(1, 2)
+script = ExtResource("13_tugis")
+collision = NodePath("CollisionPolygon2D")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BattleFrame/FrameBorder" unique_id=292015208]
+build_mode = 1
+polygon = PackedVector2Array(28, 288, 612, 288, 612, 420, 28, 420)
+
+[node name="Attack" parent="BattleFrame" unique_id=1466610130 node_paths=PackedStringArray("master") instance=ExtResource("14_fuxvx")]
+master = NodePath("../..")
+
+[node name="GreenArea" type="Node2D" parent="BattleFrame" unique_id=986758966]
+visible = false
+position = Vector2(320, 240)
+
+[node name="Anera" type="Sprite2D" parent="BattleFrame/GreenArea" unique_id=146123207]
+material = SubResource("CanvasItemMaterial_gcpdy")
+texture = ExtResource("15_x43nh")
+
+[node name="Shield" type="Area2D" parent="BattleFrame/GreenArea" unique_id=290102058 node_paths=PackedStringArray("snd_bell")]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("16_lhnvn")
+snd_bell = NodePath("../../../Audio/SndBell")
+
+[node name="SprShield0" type="AnimatedSprite2D" parent="BattleFrame/GreenArea/Shield" unique_id=895248385]
+position = Vector2(0, -26)
+sprite_frames = SubResource("SpriteFrames_66pxn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BattleFrame/GreenArea/Shield" unique_id=611014560]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_jvalp")
+
+[node name="buttons" type="HBoxContainer" parent="." unique_id=1982057885]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -50.0
+offset_right = 610.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="FightButton" type="TextureRect" parent="buttons" unique_id=586113080]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("19_y52iv")
+script = ExtResource("20_qw3tp")
+
+[node name="Control" type="Control" parent="buttons" unique_id=1960610242]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActButton" type="TextureRect" parent="buttons" unique_id=1637053516]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("21_cy5vv")
+script = ExtResource("20_qw3tp")
+type = 1
+
+[node name="Control3" type="Control" parent="buttons" unique_id=359069011]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemButton" type="TextureRect" parent="buttons" unique_id=362768708]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("22_urob4")
+script = ExtResource("20_qw3tp")
+type = 2
+
+[node name="Control2" type="Control" parent="buttons" unique_id=1087570725]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MercyButton" type="TextureRect" parent="buttons" unique_id=197171731]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("23_yts05")
+script = ExtResource("20_qw3tp")
+type = 3
+
+[node name="Audio" type="Node" parent="." unique_id=1090687409]
+
+[node name="SqueakPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=1979936531]
+stream = ExtResource("24_qjpmi")
+bus = &"Sounds"
+
+[node name="SelectPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=1239444292]
+stream = ExtResource("25_fth4a")
+bus = &"Sounds"
+
+[node name="SndTxt2" type="AudioStreamPlayer" parent="Audio" unique_id=1957019575]
+stream = ExtResource("26_brack")
+bus = &"Sounds"
+
+[node name="SndHealC" type="AudioStreamPlayer" parent="Audio" unique_id=2070926976]
+stream = ExtResource("27_8im8g")
+bus = &"Sounds"
+
+[node name="BulletPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=674805961]
+stream = SubResource("AudioStreamPolyphonic_6jj7y")
+bus = &"Sounds"
+
+[node name="EnemyDead" type="AudioStreamPlayer" parent="Audio" unique_id=503130301]
+stream = ExtResource("28_6apjv")
+bus = &"Sounds"
+
+[node name="SndBell" type="AudioStreamPlayer" parent="Audio" unique_id=206893971]
+stream = ExtResource("29_i1kn7")
+bus = &"Sounds"
+
+[node name="bg" type="CanvasLayer" parent="." unique_id=1368603485]
+layer = -1
+
+[node name="TextureRect" type="TextureRect" parent="bg" unique_id=1134111485]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ViewportTexture_xwlfi")
+expand_mode = 1
+
+[node name="SubViewport" type="SubViewport" parent="bg" unique_id=435626964]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(640, 480)
+render_target_update_mode = 4
+script = ExtResource("30_xwlfi")
+
+[node name="WarpEffect" parent="bg/SubViewport" unique_id=941028173 instance=ExtResource("30_vt1yj")]
+
+[node name="ScreenLayer" type="CanvasLayer" parent="." unique_id=1655143621]
+
+[node name="player_status" parent="ScreenLayer" unique_id=1176279467 instance=ExtResource("36_bh0la")]
+
+[node name="debug" type="Control" parent="ScreenLayer" unique_id=511829582]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Button" type="Button" parent="ScreenLayer/debug" unique_id=254948095]
+layout_mode = 0
+offset_left = 577.0
+offset_top = 21.0
+offset_right = 626.0
+offset_bottom = 52.0
+focus_mode = 0
+text = "jiaxie"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ScreenLayer/debug" unique_id=1973458723]
+layout_mode = 0
+offset_left = 495.0
+offset_top = 59.0
+offset_right = 626.0
+offset_bottom = 99.0
+
+[node name="SpinBox" type="SpinBox" parent="ScreenLayer/debug/HBoxContainer" unique_id=514573609]
+layout_mode = 2
+prefix = "回合"
+
+[node name="Button" type="Button" parent="ScreenLayer/debug/HBoxContainer" unique_id=152189226]
+layout_mode = 2
+focus_mode = 0
+text = "应用"
+
+[node name="Fade" type="ColorRect" parent="ScreenLayer" unique_id=216179717]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1074642822]
+layer = 20
+follow_viewport_enabled = true
+
+[node name="BattleCamera" type="Camera2D" parent="." unique_id=1393873505]
+position = Vector2(320, 240)
+script = ExtResource("37_2kdxo")
+metadata/_custom_type_script = "uid://md1qx02qqsy2"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2105276001]
+environment = SubResource("Environment_u0ya7")
+
+[connection signal="enemy_round_start" from="." to="." method="_on_enemy_round_start"]
+[connection signal="area_entered" from="BattleFrame/GreenArea/Shield" to="BattleFrame/GreenArea/Shield" method="_on_area_entered"]
+[connection signal="action_selected" from="buttons/FightButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/ItemButton" to="." method="_on_button_action_selected"]
+[connection signal="action_selected" from="buttons/MercyButton" to="." method="_on_button_action_selected"]
+[connection signal="pressed" from="ScreenLayer/debug/HBoxContainer/Button" to="." method="_debug_change_round"]

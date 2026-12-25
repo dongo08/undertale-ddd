@@ -349,6 +349,12 @@ text = "Start"
 flat = true
 alignment = 2
 
+[node name="StartLabel2" type="Button" parent="VBoxContainer2" unique_id=1321319336]
+layout_mode = 2
+text = "E"
+flat = true
+alignment = 2
+
 [node name="PracticeLabel" type="Button" parent="VBoxContainer2" unique_id=84552826]
 layout_mode = 2
 offset_transform_enabled = true
@@ -395,6 +401,8 @@ environment = SubResource("Environment_u0ya7")
 
 [connection signal="focus_entered" from="VBoxContainer2/StartLabel" to="." method="_on_button_focused"]
 [connection signal="pressed" from="VBoxContainer2/StartLabel" to="." method="_on_start_label_pressed"]
+[connection signal="focus_entered" from="VBoxContainer2/StartLabel2" to="." method="_on_button_focused"]
+[connection signal="pressed" from="VBoxContainer2/StartLabel2" to="." method="_on_eanaro_label_pressed"]
 [connection signal="focus_entered" from="VBoxContainer2/PracticeLabel" to="." method="_on_button_focused"]
 [connection signal="pressed" from="VBoxContainer2/PracticeLabel" to="." method="_on_difficulty_label_pressed"]
 [connection signal="focus_entered" from="VBoxContainer2/ReplayLabel" to="." method="_on_button_focused"]

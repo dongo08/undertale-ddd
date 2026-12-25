@@ -1,15 +1,42 @@
 [gd_scene format=3 uid="uid://bwc7umlgv6yuk"]
 
 [ext_resource type="Script" uid="uid://bhip2jqapwpm5" path="res://scene/global/touch_input.gd" id="1_3vqa0"]
-[ext_resource type="Texture2D" uid="uid://wxpgi2to0g5k" path="res://assets/sprites/UI/spr_test_cbutton_3.png" id="1_t0j1l"]
-[ext_resource type="Texture2D" uid="uid://d2mqtlitwe4l4" path="res://assets/sprites/UI/spr_test_cbutton_2.png" id="2_3vqa0"]
-[ext_resource type="Texture2D" uid="uid://bhcri1aocaoum" path="res://assets/sprites/UI/spr_test_zbutton_3.png" id="3_axqvg"]
-[ext_resource type="Texture2D" uid="uid://dg36lvdu8pvko" path="res://assets/sprites/UI/spr_test_zbutton_1.png" id="4_mgubl"]
-[ext_resource type="Texture2D" uid="uid://c64m48xjhrqlp" path="res://assets/sprites/UI/spr_test_xbutton_3.png" id="5_j5j7d"]
-[ext_resource type="Texture2D" uid="uid://rllimxwm6yr4" path="res://assets/sprites/UI/spr_test_xbutton_1.png" id="6_uduwd"]
+[ext_resource type="Texture2D" uid="uid://dp2rul4gmx7p3" path="res://assets/sprites/UI/TouchButtons.png" id="2_w48hx"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1g0um"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t5gmt"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yex4w"]
-size = Vector2(24, 36)
+size = Vector2(24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lkrqx"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rqwkt"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7qgvw"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bjqf4"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0sbyf"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(0, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43lws"]
+atlas = ExtResource("2_w48hx")
+region = Rect2(16, 48, 16, 16)
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1741145658]
 layer = 1000
@@ -37,7 +64,6 @@ joystick_mode = 1
 joystick_size = 150.0
 tip_size = 75.0
 deadzone_ratio = 0.2
-initial_offset_ratio = Vector2(0.29, 0.65)
 action_left = &"left"
 action_right = &"right"
 action_up = &"up"
@@ -56,29 +82,38 @@ offset_top = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="TouchScreenButton3" type="TouchScreenButton" parent="Control2" unique_id=594553335]
-modulate = Color(1, 1, 1, 0.49803922)
-position = Vector2(-42, -88)
-scale = Vector2(3, 3)
-texture_normal = ExtResource("1_t0j1l")
-texture_pressed = ExtResource("2_3vqa0")
-shape = SubResource("RectangleShape2D_yex4w")
-action = "skip"
-
 [node name="TouchScreenButton" type="TouchScreenButton" parent="Control2" unique_id=1426795157]
 modulate = Color(1, 1, 1, 0.49803922)
-position = Vector2(-188, -88)
+position = Vector2(-195, -115)
 scale = Vector2(3, 3)
-texture_normal = ExtResource("3_axqvg")
-texture_pressed = ExtResource("4_mgubl")
+texture_normal = SubResource("AtlasTexture_1g0um")
+texture_pressed = SubResource("AtlasTexture_t5gmt")
 shape = SubResource("RectangleShape2D_yex4w")
 action = "accept"
 
 [node name="TouchScreenButton2" type="TouchScreenButton" parent="Control2" unique_id=1814294858]
 modulate = Color(1, 1, 1, 0.49803922)
-position = Vector2(-115, -88)
+position = Vector2(-123, -43)
 scale = Vector2(3, 3)
-texture_normal = ExtResource("5_j5j7d")
-texture_pressed = ExtResource("6_uduwd")
+texture_normal = SubResource("AtlasTexture_lkrqx")
+texture_pressed = SubResource("AtlasTexture_rqwkt")
 shape = SubResource("RectangleShape2D_yex4w")
 action = "cancel"
+
+[node name="TouchScreenButton3" type="TouchScreenButton" parent="Control2" unique_id=594553335]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(-51, -115)
+scale = Vector2(3, 3)
+texture_normal = SubResource("AtlasTexture_7qgvw")
+texture_pressed = SubResource("AtlasTexture_bjqf4")
+shape = SubResource("RectangleShape2D_yex4w")
+action = "skip"
+
+[node name="TouchScreenButton4" type="TouchScreenButton" parent="Control2" unique_id=65686130]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(-123, -187)
+scale = Vector2(3, 3)
+texture_normal = SubResource("AtlasTexture_0sbyf")
+texture_pressed = SubResource("AtlasTexture_43lws")
+shape = SubResource("RectangleShape2D_yex4w")
+action = "slow"
