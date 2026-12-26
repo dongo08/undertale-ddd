@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bm5avgb32t4go"]
+
+[ext_resource type="Script" uid="uid://be4vg560fx63a" path="res://tools/laser_tail_showcase.gd" id="1_showcase"]
+[ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="2_bijls"]
+
+[node name="LaserTailShowcase" type="Node2D" unique_id=1416355819]
+script = ExtResource("1_showcase")
+
+[node name="Soul" parent="." unique_id=172666121 instance=ExtResource("2_bijls")]
+position = Vector2(286, 243)

@@ -19,11 +19,14 @@ var manager: BaseEnemyTurnManager
 
 var _sprite_cache:Sprite2D
 var _rect_cache:Rect2
+var _collision_cache:CollisionShape2D
 
 func _ready() -> void:
 	for i in get_children():
 		if i is Sprite2D:
 			_sprite_cache=i
+		if i is CollisionShape2D:
+			_collision_cache=i
 			break
 	_rect_cache=get_visible_rect()
 func _physics_process(delta: float) -> void:
@@ -35,9 +38,13 @@ func _physics_process(delta: float) -> void:
 			clear()
 
 func disable_collision():
+	if _collision_cache:
+		_collision_cache.disabled=true
+		return
 	for i in get_children():
 		if i is CollisionShape2D:
 			i.disabled=true
+			
 
 func destroy():
 	disable_collision()

@@ -51,14 +51,25 @@ float _srgb_to_linear(float c) {
 void fragment() {
 	// COLOR 里已经包含 modulate / self_modulate 和贴图，取一份副本用就行
 	vec4 col = COLOR;
+	// 再取一份没乘 modulate 的贴图：gray_amount / color_amount 只作用在贴图上，
+	// modulate 的颜色最后再乘回去 —— 这样 b.modulate = Color(0,1,1) 这类染色
+	// 不会被去色/剪影吃掉（否则大玉一 modulate 就发白）。
+	// 注意这里只用它的 rgb，alpha 仍然用 col.a，不会把 alpha 平方。
+	vec4 tex = texture(TEXTURE, UV);
+	// 反推 modulate 的染色。贴图里某个通道本来就是 0 的地方（比如黄大玉的蓝通道）
+	// 除不出结果，会 0/0 → tint=0 把那条通道清零（正常大玉就会带色），
+	// 所以这些通道按 tint=1（不染色）处理。
+	vec3 tint = col.rgb / max(tex.rgb, vec3(0.0001));
+	tint = clamp(mix(vec3(1.0), tint, step(vec3(0.0001), tex.rgb)), vec3(0.0), vec3(8.0));
 
 	float gray = perceptual_luma
-			? dot(col.rgb, vec3(0.2126, 0.7152, 0.0722))
-			: (col.r + col.g + col.b) * (1.0 / 3.0);
+			? dot(tex.rgb, vec3(0.2126, 0.7152, 0.0722))
+			: (tex.r + tex.g + tex.b) * (1.0 / 3.0);
 
-	vec3 rgb = mix(col.rgb, vec3(gray), gray_amount);
+	vec3 rgb = mix(tex.rgb, vec3(gray), gray_amount);
 	rgb = mix(rgb, target_color.rgb, color_amount);
 	rgb *= brightness * mix(1.0, gray, luma_weight);
+	rgb *= tint;
 
 	float a = clamp(col.a * alpha_scale, 0.0, 1.0);
 

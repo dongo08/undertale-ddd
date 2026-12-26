@@ -94,7 +94,8 @@ const BIG_STAR_SPIN := TAU * 0.5
 ##           radius: 新圆判半径, x_black / x_white: 可选，指定取哪一列(默认第 0 列 / 最后一列),
 ##           shader: 可选，挂 additive_gray, spin: 可选，弹型自带的默认自转(弧度/秒),
 ##           frames: 可选，多帧动画帧数(横向排开，第 i 帧在 x + i*cell),
-##           fps: 可选，动画帧率, gray: 可选，素材只有彩色版时去色 }
+##           fps: 可选，动画帧率, gray: 可选，素材只有彩色版时去色,
+##           hitbox_offset: 可选，弹型自带的判定偏移(贴图像素) }
 const BULLETS := {
 	# ── 红魔乡（新典）有数据的 10 种 ──
 	Kind.POINT: {"sheet": 1, "y": 242, "cell": 12, "radius": 2.0, "x_black": 146, "x_white": 66},
@@ -105,9 +106,12 @@ const BULLETS := {
 	Kind.NEEDLE: {"sheet": 1, "y": 96, "cell": 16, "radius": 2.0},
 	Kind.MEDIUM_BALL: {"sheet": 2, "y": 32, "cell": 32, "radius": 8.0},
 	# 火弹是 bullet3 里 4 帧的火焰动画（那一排只有彩色，所以挂去色材质）
+	# 贴图整格 32x32，但亮的“火球”在上方：亮心在格子 (15.5, 12) 左右，
+	# 判定圈中心要往上挪 4px 才和看得见的火球重合（不然判定偏下，看着像没碰到就中弹）
 	Kind.FIRE: {
 		"sheet": 3, "y": 128, "cell": 32, "radius": 5.5,
 		"frames": 4, "fps": 10.0, "gray": true, "x_black": 0, "x_white": 0,
+		"hitbox_offset": Vector2(0.0, -4.0),
 	},
 	Kind.SWORD: {"sheet": 2, "y": 96, "cell": 32, "radius": 4.5},
 	Kind.BIG_BALL: {
@@ -156,13 +160,13 @@ const KIND_NAMES := {
 		variant = value
 		_refresh()
 
-## 判定圈相对贴图的偏移。东方原作里火弹之类的判定并不在贴图正中，
-## 需要对齐时用这个挪（默认 0，即判定居中）。
+## 判定圈相对贴图的额外偏移，叠在弹型自带的偏移上（比如火弹的判定要往上挪 4px，
+## 对齐看得见的火球）。默认 0，即只按弹型自带偏移。
 @export var hitbox_offset: Vector2 = Vector2.ZERO:
 	set(value):
 		hitbox_offset = value
 		if is_node_ready():
-			_collision.position = value
+			_collision.position = value + kind_hitbox_offset(kind)
 
 ## 自转方向：1 = 弹型默认方向，-1 = 反向，0 = 不转（只影响弹型自带的那份自转）
 @export var spin_dir: float = 1.0:
@@ -181,6 +185,8 @@ const KIND_NAMES := {
 
 var _sprite: Sprite2D
 var _collision: CollisionShape2D
+# change_material() 设的材质覆盖；null = 按弹型 / 黑白版自动选
+var _material_override: Material = null
 
 # 当前贴图状态（多帧动画靠这几个字段切区域）
 var _sheet := 1
@@ -294,6 +300,24 @@ static func get_regions(value: Kind) -> Dictionary:
 	}
 
 
+## 换这颗子弹贴图（Sprite2D）的材质。
+##   传 Material：一直用它（之后改 kind / variant 也不会被自动选的材质顶掉）
+##   传 null（默认）：恢复成按弹型 / 黑白版自动选的那份
+## 例：
+##   b.change_material(TouhouBullet._get_big_ball_material())   # 换成大玉那种加法发光
+##   b.change_material(my_shader_material)                      # 自己的 ShaderMaterial
+##   b.change_material(null)                                    # 恢复自动
+## 在 add_child 之前调用也行（会先记下来，进树时用）。
+func change_material(material: Material = null) -> void:
+	_material_override = material
+	if !is_node_ready() or _sprite == null:
+		return
+	if material != null:
+		_sprite.material = material
+	else:
+		_sprite.material = _material_for(BULLETS.get(kind, BULLETS[Kind.SMALL_BALL]))
+
+
 # ── 贴图 / 判定 ──
 
 func _refresh() -> void:
@@ -317,12 +341,18 @@ func _refresh() -> void:
 	_frame_time = 0.0
 
 	_apply_frame()
-	_sprite.material = _material_for(info)
+	_sprite.material = _material_override if _material_override != null else _material_for(info)
 
 	_collision.shape = _circle(float(info["radius"]))
-	_collision.position = hitbox_offset
+	_collision.position = hitbox_offset + kind_hitbox_offset(kind)
 
 	_update_process()
+
+
+## 弹型自带的判定偏移（贴图像素），没写就是 Vector2.ZERO（居中）
+static func kind_hitbox_offset(value: Kind) -> Vector2:
+	var info: Dictionary = BULLETS.get(value, {})
+	return Vector2(info.get("hitbox_offset", Vector2.ZERO))
 
 
 ## 按当前帧号刷新贴图区域（多帧动画就是横向排开，第 i 帧在 x + i*cell）
@@ -406,7 +436,9 @@ static func _get_silhouette_material() -> ShaderMaterial:
 	return _silhouette_material
 
 
-## 大玉去色用的加法材质，参数和 大玉.tscn 里的一模一样。
+## 大玉去色用的加法材质：贴图先去色成灰白（gray_amount=1），
+## 想要别的颜色就 set modulate（additive_gray 里 modulate 的颜色是去色之后才乘的，
+## 所以 modulate = Color(0,1,1) 就是青色大玉，不会被去色吃掉）。
 static func _get_big_ball_material() -> ShaderMaterial:
 	if _big_ball_material == null:
 		var material := ShaderMaterial.new()

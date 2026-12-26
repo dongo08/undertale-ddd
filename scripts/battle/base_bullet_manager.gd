@@ -5,7 +5,11 @@ const EXPLODE_EFFECT = preload("uid://djpv4bs5mo5ui")
 const SE_TAN_00 = preload("uid://oie1o8543ko7")
 const 弹幕嗡声 = preload("uid://xuishfumuwcu")
 const SE_TAN_02 = preload("uid://bhbpd23lvqvvc")
+const SE_KIRA_00 = preload("uid://cjbaxfyappa1v")
+const SE_LAZER_00 = preload("uid://cugl77ucc30lu")
 const TOUHOU_BULLET = preload("uid://crb6x0kcty3wy")
+const TH15_LASER = preload("res://scene/battle/bullets/th15_laser/th15_laser.tscn")
+const TH15_CURVED_LASER = preload("res://scene/battle/bullets/th15_laser/th15_curved_laser.tscn")
 
 @export var master: BattleManager
 var bullets: Array[BaseBullet]
@@ -130,6 +134,108 @@ func spawn_touhou_bullet(kind_value: TouhouBullet.Kind, variant_value: TouhouBul
 	bullets.append(bullet)
 	return bullet
 
+
+## 生成一发 TH15 风激光：预警 warn_time 秒 → 光束 fire_time 秒 → 淡出 fade_time 秒。
+## origin 是发射点，angle 是光束方向（弧度，0 = 向右，PI/2 = 向下）；
+## beam_width 既是判定宽度也是白色核心宽度；extend_speed > 0 时，光束头按该速度推进。
+## 颜色只是外观：glow_color 是外圈彩色，白芯用 Th15Laser 的 core_color。
+func spawn_th15_laser(origin: Vector2, angle: float, beam_length: float,
+		beam_width: float = 18.0, warn_time: float = 1.0, fire_time: float = 1.6,
+		extend_speed: float = 0.0, damage: float = 2.0,
+		type: BaseBullet.Type = BaseBullet.Type.NORMAL,
+		glow_color: Color = Color(1.0, 0.16, 0.38, 1.0), glow_width: float = 18.0,
+		tail_retract_speed: float = 0.0, tail_delay: float = 0.0,
+		tail_fade_length: float = 0.0) -> Th15Laser:
+	var laser := TH15_LASER.instantiate() as Th15Laser
+	laser.position = origin
+	laser.rotation = angle
+	laser.beam_length = beam_length
+	laser.beam_width = beam_width
+	laser.warn_time = warn_time
+	laser.fire_time = fire_time
+	laser.extend_speed = extend_speed
+	laser.damage = damage
+	laser.type = type
+	laser.glow_color = glow_color
+	laser.glow_width = glow_width
+	laser.tail_retract_speed = tail_retract_speed
+	laser.tail_delay = tail_delay
+	laser.tail_fade_length = tail_fade_length
+	laser.manager = self
+	add_child(laser)
+	bullets.append(laser)
+	return laser
+
+
+## 生成一发会拐弯的 TH15 曲线激光（「纯粹的疯狂」那种“へにょりレーザー”）。
+## 中心线 = 基础方向 + 横向正弦偏移：
+##   P(s) = (s, curve_amplitude * (sin(2πs / curve_wavelength + curve_phase) - sin(curve_phase)))
+## curve_amplitude=0 就退化成直线；curve_phase 可让每条光线的起步弯向不同。
+## 其余参数和 spawn_th15_laser 一致：预警 → 光束 → 淡出，extend_speed>0 时光头沿曲线推进。
+func spawn_th15_curved_laser(origin: Vector2, angle: float, beam_length: float,
+		curve_amplitude: float = 28.0, curve_wavelength: float = 150.0, curve_phase: float = 0.0,
+		beam_width: float = 12.0, warn_time: float = 1.0, fire_time: float = 2.4,
+		extend_speed: float = 0.0, damage: float = 2.0,
+		type: BaseBullet.Type = BaseBullet.Type.NORMAL,
+		glow_color: Color = Color(1.0, 0.16, 0.38, 1.0), glow_width: float = 14.0,
+		tail_retract_speed: float = 0.0, tail_delay: float = 0.0,
+		tail_fade_length: float = 0.0) -> Th15CurvedLaser:
+	var laser := TH15_CURVED_LASER.instantiate() as Th15CurvedLaser
+	laser.position = origin
+	laser.rotation = angle
+	laser.beam_length = beam_length
+	laser.curve_amplitude = curve_amplitude
+	laser.curve_wavelength = curve_wavelength
+	laser.curve_phase = curve_phase
+	laser.beam_width = beam_width
+	laser.warn_time = warn_time
+	laser.fire_time = fire_time
+	laser.extend_speed = extend_speed
+	laser.damage = damage
+	laser.type = type
+	laser.glow_color = glow_color
+	laser.glow_width = glow_width
+	laser.tail_retract_speed = tail_retract_speed
+	laser.tail_delay = tail_delay
+	laser.tail_fade_length = tail_fade_length
+	laser.manager = self
+	add_child(laser)
+	bullets.append(laser)
+	return laser
+
+
+## 生成一发中心线完全自定义的 TH15 激光（同样有预警 → 光束 → 淡出、曲线判定）。
+## points 是一串本地坐标的控制点；第一个点平移到发射点 origin，整条路径均匀缩放到
+## beam_length 的弧长。smooth=true 用平滑的三次贝塞尔手柄，false 则按折线直连。
+## points 至少 2 个；路径不要自交或急折到让判定带左右边相交。
+func spawn_th15_custom_laser(origin: Vector2, angle: float, points: PackedVector2Array,
+		beam_length: float, beam_width: float = 12.0, warn_time: float = 1.0,
+		fire_time: float = 2.4, extend_speed: float = 0.0, damage: float = 2.0,
+		type: BaseBullet.Type = BaseBullet.Type.NORMAL,
+		glow_color: Color = Color(1.0, 0.16, 0.38, 1.0), glow_width: float = 14.0,
+		smooth: bool = true, tail_retract_speed: float = 0.0, tail_delay: float = 0.0,
+		tail_fade_length: float = 0.0) -> Th15CurvedLaser:
+	var laser := TH15_CURVED_LASER.instantiate() as Th15CurvedLaser
+	laser.position = origin
+	laser.rotation = angle
+	laser.beam_length = beam_length
+	laser.set_custom_points(points, smooth)
+	laser.beam_width = beam_width
+	laser.warn_time = warn_time
+	laser.fire_time = fire_time
+	laser.extend_speed = extend_speed
+	laser.damage = damage
+	laser.type = type
+	laser.glow_color = glow_color
+	laser.glow_width = glow_width
+	laser.tail_retract_speed = tail_retract_speed
+	laser.tail_delay = tail_delay
+	laser.tail_fade_length = tail_fade_length
+	laser.manager = self
+	add_child(laser)
+	bullets.append(laser)
+	return laser
+
 func spawn_bullet_packed(packed:PackedScene):
 	var bullet = packed.instantiate() as BaseBullet
 	bullet.manager=self
@@ -166,6 +272,8 @@ func spawn_bullet_fan_packed(packed:PackedScene,origin: Vector2, dir: Vector2, s
 			else:
 				bullet.direction=angle
 				bullet.speed=speed
+			if bullet.get("_center")!=null: 
+				bullet._center=origin
 			bullet.lifetime=lifetime
 			add_child(bullet)
 			bullets.append(bullet)
@@ -182,6 +290,8 @@ func spawn_bullet_fan_packed(packed:PackedScene,origin: Vector2, dir: Vector2, s
 			else:
 				bullet.direction=angle
 				bullet.speed=speed
+			if bullet.get("_center")!=null: 
+				bullet._center=origin
 			bullet.lifetime=lifetime
 			add_child(bullet)
 			bullets.append(bullet)
@@ -213,6 +323,8 @@ func spawn_bullet_circle_packed(packed:PackedScene,center: Vector2, count: int, 
 		else:
 			bullet.direction=dir
 			bullet.speed=speed
+		if bullet.get("_center")!=null: 
+			bullet._center=center
 		bullet.lifetime=lifetime
 		if change_rotate:
 			bullet.rotation=i * step + offset_angle-PI/2

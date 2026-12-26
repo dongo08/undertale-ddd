@@ -89,6 +89,10 @@ func _build() -> void:
 			bullet.variant = variants[variant_key]
 			bullet.position = center
 			bullet.speed=0
+			# TouhouNormalBullet 的位置是按 _center + 位移 算的（setup / 管理器会设 _center），
+			# 这里不走 setup，直接给它，不然每帧都会被拉回 (0,0)。
+			bullet._center = center
+			bullet.direction = Vector2.ZERO
 			bullet.autofree = false
 			bullet.lifetime = 100000.0
 			bullet.hit_destory = false
@@ -96,6 +100,7 @@ func _build() -> void:
 			add_child(bullet)
 
 			var texture: AtlasTexture = bullet.get_node("Sprite2D").texture
+			var shape: CollisionShape2D = bullet.get_node("CollisionShape2D")
 			var sheet := 2
 			if texture.atlas == SHEET1:
 				sheet = 1
@@ -106,6 +111,7 @@ func _build() -> void:
 				"name": kind_name,
 				"variant": variant_key,
 				"radius": float(bullet.get_hitbox_radius()),
+				"offset": shape.position,
 				"sheet": sheet,
 				"region": texture.region,
 			})
@@ -147,11 +153,12 @@ func _on_node_2d_draw() -> void:
 	for cell in _cells:
 		var pos: Vector2 = cell["pos"]
 		var radius: float = cell["radius"]
-		# 判定圈
-		$Node2D.draw_arc(pos, radius, 0.0, TAU, 32, Color(0.30, 1.0, 0.45, 0.95), 1.0, true)
+		# 判定圈画在实际 CollisionShape2D 的位置上（火弹这种带偏移的才画得对）
+		var center: Vector2 = pos + cell["offset"]
+		$Node2D.draw_arc(center, radius, 0.0, TAU, 32, Color(0.30, 1.0, 0.45, 0.95), 1.0, true)
 		# 判定中心
-		$Node2D.draw_line(pos - Vector2(3, 0), pos + Vector2(3, 0), Color(0.30, 1.0, 0.45, 0.8), 1.0)
-		$Node2D.draw_line(pos - Vector2(0, 3), pos + Vector2(0, 3), Color(0.30, 1.0, 0.45, 0.8), 1.0)
+		$Node2D.draw_line(center - Vector2(3, 0), center + Vector2(3, 0), Color(0.30, 1.0, 0.45, 0.8), 1.0)
+		$Node2D.draw_line(center - Vector2(0, 3), center + Vector2(0, 3), Color(0.30, 1.0, 0.45, 0.8), 1.0)
 		# 标签
 		$Node2D.draw_string(font, pos + Vector2(-44, 42), String(cell["name"]),
 				HORIZONTAL_ALIGNMENT_CENTER, 88, 8, Color(0.82, 0.88, 1.0))

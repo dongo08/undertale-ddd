@@ -7,7 +7,9 @@
 [ext_resource type="Script" uid="uid://ciq2r0dd5e2fx" path="res://scripts/battle/enemy_round_set.gd" id="5_dc2kx"]
 [ext_resource type="Script" uid="uid://bk7lyrbkni0wr" path="res://scripts/dialog/base_dialog.gd" id="6_tarmh"]
 [ext_resource type="Script" uid="uid://csbiw5erehj8i" path="res://scripts/battle/levels/level0/s2/round_0.gd" id="7_441hr"]
+[ext_resource type="Script" uid="uid://v2lfifeuvxvv" path="res://scripts/battle/levels/level0/s2/round_1.gd" id="8_tig3i"]
 [ext_resource type="Script" uid="uid://b6innblij3fdk" path="res://scripts/battle/battle_data.gd" id="8_vseqg"]
+[ext_resource type="Script" uid="uid://cc8xw77grf4tq" path="res://scripts/battle/levels/level0/s2/round_2.gd" id="9_bvldb"]
 
 [sub_resource type="Resource" id="Resource_miks1"]
 resource_local_to_scene = true
@@ -27,7 +29,7 @@ metadata/_custom_type_script = "uid://bgsmn2fvofrpt"
 
 [sub_resource type="Resource" id="Resource_mpbve"]
 script = ExtResource("6_tarmh")
-content = "* 你的最终测试"
+content = "* 你的最终测试。"
 metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
 
 [sub_resource type="Resource" id="Resource_jt81b"]
@@ -36,9 +38,31 @@ battleframe_text = SubResource("Resource_mpbve")
 normal = ExtResource("7_441hr")
 metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
 
+[sub_resource type="Resource" id="Resource_6evwu"]
+script = ExtResource("6_tarmh")
+content = "* 你的平衡感正在变差。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_tiox4"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_6evwu")
+normal = ExtResource("8_tig3i")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_u5o5o"]
+script = ExtResource("6_tarmh")
+content = "* 你想知道这条路有多长。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_l3awm"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_u5o5o")
+normal = ExtResource("9_bvldb")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
 [resource]
 script = ExtResource("8_vseqg")
 player_status = SubResource("Resource_eauwi")
 enemys = Array[ExtResource("1_0lkd6")]([SubResource("Resource_miks1")])
-rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b")])
+rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b"), SubResource("Resource_tiox4"), SubResource("Resource_l3awm")])
 metadata/_custom_type_script = "uid://b6innblij3fdk"

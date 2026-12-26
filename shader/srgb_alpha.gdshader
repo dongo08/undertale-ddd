@@ -41,10 +41,18 @@ void fragment() {
 	vec4 col = COLOR;
 	float a = clamp(col.a, 0.0, 1.0);
 
-	vec3 rgb = col.rgb;
+	// 取没乘 modulate 的贴图来做灰度 / 剪影，modulate 的颜色最后再乘回去当染色用；
+	// 不然 gray_amount / color_amount 会把 modulate 的染色也一起吃掉（一 modulate 就白）。
+	vec4 tex = texture(TEXTURE, UV);
+	// 贴图某通道为 0 的地方除不出 modulate（0/0 会把通道清零），这些通道按 1 处理。
+	vec3 tint = col.rgb / max(tex.rgb, vec3(0.0001));
+	tint = clamp(mix(vec3(1.0), tint, step(vec3(0.0001), tex.rgb)), vec3(0.0), vec3(8.0));
+
+	vec3 rgb = tex.rgb;
 	float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
 	rgb = mix(rgb, vec3(luma), gray_amount);
 	rgb = mix(rgb, target_color.rgb, color_amount);
+	rgb *= tint;
 
 	COLOR = vec4(rgb, srgb_compensate ? _srgb_to_linear(a) : a);
 }

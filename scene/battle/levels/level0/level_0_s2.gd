@@ -7,6 +7,7 @@ var finish_tween:Tween
 var color_tween:Tween
 var tip_tween:Tween
 @onready var fade: ColorRect = $ScreenLayer/Fade
+@onready var warp_effect: Node3D = $bg/SubViewport/WarpEffect
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	fade.color=Color(0.0, 0.0, 0.0, 1.0)
@@ -40,3 +41,9 @@ func enemy_turn_finished(mgr:BaseEnemyTurnManager=null):
 
 func _on_enemy_round_start(index: int) -> void:
 	enemy_illustration.change_expression("ATTACK")
+
+
+func _on_round_start(index: int) -> void:
+	match index:
+		1:
+			warp_effect.state=1

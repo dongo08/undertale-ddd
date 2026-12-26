@@ -90,8 +90,8 @@ point_count = 4
 curve = SubResource("Curve_qglns")
 
 [sub_resource type="Curve" id="Curve_re73w"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.24836174, 0.76139086), 5.320665, -4.4097548, 0, 0, Vector2(0.5065886, 0), 0.0, 0.0, 0, 0, Vector2(0.73328966, 0.1306954), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 5
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.4977745, 0.78493154), 5.320665, -4.4097548, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="Curve" id="Curve_6e8jg"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.4978038, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -99,7 +99,7 @@ point_count = 3
 
 [sub_resource type="Curve" id="Curve_wynfb"]
 _limits = [-1.0, 1.0, 0.0, 1.0]
-_data = [Vector2(0, 0.7146282), 0.0, 0.0, 0, 0, Vector2(0.25768667, 0.0105262995), 0.0, 0.0, 0, 0, Vector2(0.49926794, -0.25263155), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.7146282), 0.0, 0.0, 0, 0, Vector2(0.49332348, -0.005479455), 0.0, 0.0, 0, 0, Vector2(0.75000006, -0.38904107), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="CurveXYZTexture" id="CurveXYZTexture_2t48w"]
@@ -537,4 +537,5 @@ environment = SubResource("Environment_u0ya7")
 [connection signal="action_selected" from="buttons/ActButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/ItemButton" to="." method="_on_button_action_selected"]
 [connection signal="action_selected" from="buttons/MercyButton" to="." method="_on_button_action_selected"]
+[connection signal="pressed" from="ScreenLayer/debug/Button" to="." method="_debug_add_hp"]
 [connection signal="pressed" from="ScreenLayer/debug/HBoxContainer/Button" to="." method="_debug_change_round"]

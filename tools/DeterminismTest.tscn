@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://detrmtest0001"]
 
-[ext_resource type="Script" path="res://tools/determinism_test.gd" id="1_x"]
+[ext_resource type="Script" uid="uid://dfqptmaudwsye" path="res://tools/determinism_test.gd" id="1_x"]
 
-[node name="DeterminismTest" type="Node"]
+[node name="DeterminismTest" type="Node" unique_id=1710178080]
 script = ExtResource("1_x")

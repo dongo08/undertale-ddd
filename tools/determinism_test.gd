@@ -20,6 +20,8 @@ const PATTERNS := [
 	"res://scripts/battle/levels/level1/round8.gd", # 手套绕圈（state 原先是 tween 驱动）
 	"res://scripts/battle/levels/level1/round9.gd", # 随机位置 + 圆环弹 + 冲击波
 	"res://scripts/battle/levels/test/round2.gd",   # 随机角度 + 360 发
+	"res://scripts/battle/levels/test/th15_laser_demo.gd", # TH15 激光：预警/光束/推进光束头
+	"res://scripts/battle/levels/test/pure_madness_demo.gd", # TH15 曲线激光：纯粹的疯狂风
 ]
 
 var failures := 0

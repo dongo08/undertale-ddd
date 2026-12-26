@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scene/battle/bullets/th15_laser/th15_curved_laser.gd" id="1_th15_curved"]
+
+[node name="Th15CurvedLaser" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_th15_curved")

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://j27l8hw4t4ht"]
+
+[ext_resource type="Script" uid="uid://dc2iyt141mq3y" path="res://tools/custom_curve_showcase.gd" id="1_showcase"]
+[ext_resource type="PackedScene" uid="uid://b82oy4rbbvmky" path="res://scene/battle/soul/soul.tscn" id="2_xilfw"]
+
+[node name="CustomCurveShowcase" type="Node2D" unique_id=1705068558]
+script = ExtResource("1_showcase")
+
+[node name="Soul" parent="." unique_id=172666121 instance=ExtResource("2_xilfw")]

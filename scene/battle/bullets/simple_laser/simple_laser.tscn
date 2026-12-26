@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c75rutq2h8q2t"]
+
+[ext_resource type="Script" uid="uid://djlehqb10ggkr" path="res://scene/battle/bullets/simple_laser/simple_laser.gd" id="1_hph3u"]
+[ext_resource type="PackedScene" uid="uid://4gfqlhfav85i" path="res://scene/battle/bullets/simple_laser/tail.tscn" id="2_46a7t"]
+[ext_resource type="Texture2D" uid="uid://by6y78m0sgimf" path="res://assets/sprites/UI/battle_screen/bullet/bullet1.png" id="2_e4w3m"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_dc2kx"]
+blend_mode = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gj1uw"]
+atlas = ExtResource("2_e4w3m")
+region = Rect2(240, 64, 16, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jt81b"]
+radius = 4.0
+
+[sub_resource type="Curve" id="Curve_e4w3m"]
+_data = [Vector2(0, 1), 0.0, -2.0788488, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_6evwu"]
+curve = SubResource("Curve_e4w3m")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_46a7t"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+alpha_curve = SubResource("CurveTexture_6evwu")
+
+[node name="Area2D" type="Area2D" unique_id=1849178509]
+material = SubResource("CanvasItemMaterial_dc2kx")
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_hph3u")
+tail = ExtResource("2_46a7t")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1081726823]
+texture = SubResource("AtlasTexture_gj1uw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=169367119]
+shape = SubResource("CircleShape2D_jt81b")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1170862789]
+visible = false
+amount = 16
+texture = SubResource("AtlasTexture_gj1uw")
+process_material = SubResource("ParticleProcessMaterial_46a7t")

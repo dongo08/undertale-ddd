@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://4gfqlhfav85i"]
+
+[ext_resource type="Script" uid="uid://bkcvpf63ncahh" path="res://scene/battle/bullets/simple_laser/tail.gd" id="1_hv4v6"]
+[ext_resource type="Texture2D" uid="uid://by6y78m0sgimf" path="res://assets/sprites/UI/battle_screen/bullet/bullet1.png" id="2_8ruw7"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hv4v6"]
+blend_mode = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gj1uw"]
+atlas = ExtResource("2_8ruw7")
+region = Rect2(240, 64, 16, 16)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4t1b3"]
+radius = 4.0
+
+[node name="Area2D" type="Area2D" unique_id=1849178509]
+material = SubResource("CanvasItemMaterial_hv4v6")
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("1_hv4v6")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1081726823]
+texture = SubResource("AtlasTexture_gj1uw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=169367119]
+shape = SubResource("CircleShape2D_4t1b3")
