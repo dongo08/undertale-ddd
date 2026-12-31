@@ -4,6 +4,7 @@
 
 # Build artifacts
 build/
+*.tmp
 
 # GDExtension build cache & compiled binaries
 addons/windows_desktop/.sconsign.dblite

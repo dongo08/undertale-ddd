@@ -126,6 +126,7 @@ func _test_glow_is_not_hitbox() -> void:
 	var status: PlayerStatus = arena["status"]
 	var laser: Th15Laser = mgr.spawn_th15_laser(
 		Vector2(20, 200), 0.0, 280.0, 10.0, 0.05, 0.3, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.NORMAL, Color(1.0, 0.16, 0.38, 1.0), 30.0
 	)
 	var beam := laser.get_node("Beam") as ColorRect
@@ -189,6 +190,7 @@ func _test_bullet_type_is_passed_through() -> void:
 	var status: PlayerStatus = arena["status"]
 	var laser: Th15Laser = mgr.spawn_th15_laser(
 		Vector2(20, 380), 0.0, 280.0, 16.0, 0.05, 0.3, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.ORANGE
 	)
 	_expect(laser.type == BaseBullet.Type.ORANGE, "spawn_th15_laser 的 type 参数写进了 Th15Laser.type")
@@ -250,6 +252,7 @@ func _test_tail_retraction() -> void:
 	var status: PlayerStatus = arena["status"]
 	var laser: Th15Laser = mgr.spawn_th15_laser(
 		Vector2(20, 200), 0.0, 300.0, 16.0, 0.05, 3.0, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.NORMAL, Color(1.0, 0.16, 0.38, 1.0), 18.0,
 		300.0, 0.2, 60.0
 	)

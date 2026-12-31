@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://v2lfifeuvxvv" path="res://scripts/battle/levels/level0/s2/round_1.gd" id="8_tig3i"]
 [ext_resource type="Script" uid="uid://b6innblij3fdk" path="res://scripts/battle/battle_data.gd" id="8_vseqg"]
 [ext_resource type="Script" uid="uid://cc8xw77grf4tq" path="res://scripts/battle/levels/level0/s2/round_2.gd" id="9_bvldb"]
+[ext_resource type="Script" uid="uid://b2jt0c0iwejio" path="res://scripts/battle/levels/level0/s2/round_3.gd" id="10_bvldb"]
 
 [sub_resource type="Resource" id="Resource_miks1"]
 resource_local_to_scene = true
@@ -60,9 +61,20 @@ battleframe_text = SubResource("Resource_u5o5o")
 normal = ExtResource("9_bvldb")
 metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
 
+[sub_resource type="Resource" id="Resource_441hr"]
+script = ExtResource("6_tarmh")
+content = "* 你想知道什么时候才能结束。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_dc2kx"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_441hr")
+normal = ExtResource("10_bvldb")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
 [resource]
 script = ExtResource("8_vseqg")
 player_status = SubResource("Resource_eauwi")
 enemys = Array[ExtResource("1_0lkd6")]([SubResource("Resource_miks1")])
-rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b"), SubResource("Resource_tiox4"), SubResource("Resource_l3awm")])
+rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b"), SubResource("Resource_tiox4"), SubResource("Resource_l3awm"), SubResource("Resource_dc2kx")])
 metadata/_custom_type_script = "uid://b6innblij3fdk"

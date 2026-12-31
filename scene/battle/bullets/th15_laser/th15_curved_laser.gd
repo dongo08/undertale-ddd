@@ -26,6 +26,8 @@ class_name Th15CurvedLaser
 
 const COLLISION_SAMPLE_STEP := 8.0
 const MESH_SAMPLE_STEP := 4.0
+const COLLISION_CHUNK_LENGTH := 24.0
+const COLLISION_TIP_LENGTH := 48.0
 ## 转角超过这个阈值才展开成圆角 join；小转角用角平分线法线即可。
 const JOIN_ANGLE_THRESHOLD := 0.08
 
@@ -78,6 +80,16 @@ var _polygon: CollisionPolygon2D = null
 var _mesh_signature: Array = []
 var _polygon_length: float = -1.0
 var _polygon_start_length: float = -1.0
+var _polygon_revision: int = -1
+var _collision_chunks: Array[Dictionary] = []
+var _collision_committed_to: float = 0.0
+var _collision_path_revision: int = -1
+var _chunks_disabled: bool = false
+var _last_hit_start: float = -1.0
+var _last_head: float = -1.0
+var _drawn_head: float = -1.0
+var _drawn_tail: float = -1.0
+var _drawn_strength: float = -1.0
 var _join_cap_layer: JoinCapLayer = null
 var _mesh_join_centers: PackedVector2Array = PackedVector2Array()
 var _mesh_join_arcs: PackedFloat32Array = PackedFloat32Array()
@@ -364,14 +376,42 @@ func _on_curve_shape_changed() -> void:
 		queue_redraw()
 
 
+## 路径几何的代次号。正弦 / 自定义路径用 _custom_revision；子类（比如头部按
+## 线速度、角速度逐 tick 生长的 Th15HeadLaser）可以覆盖成自己的路径版本号，
+## 这样父类的网格缓存和判定缓存都知道该重建了。
+func _path_revision() -> int:
+	return _custom_revision
+
+
+## 是否使用自定义点列的圆角条带网格。头部运动学激光的路径是逐帧生成的，
+## 即使继承了 custom_path 也不走这一套，而是走通用的 curve_point_at 采样。
+func _uses_custom_path_rows() -> bool:
+	return _custom_valid
+
+
+func _enter_active() -> void:
+	_reset_collision_chunks()
+	super._enter_active()
+
+
+## 判定几何一旦整体换形状（正弦参数 / 自定义路径改变）就要丢掉旧 chunk；
+## Th15HeadLaser 的路径只是逐 tick 追加，覆盖成固定值即可保持增量更新。
+func _collision_geometry_revision() -> int:
+	return hash([
+		_custom_revision, curve_amplitude, curve_wavelength, curve_phase,
+		beam_length, beam_width
+	])
+
+
 func _refresh_visuals() -> void:
 	if not _built:
 		return
 	var signature := [
 		beam_length, beam_width, glow_width,
-		curve_amplitude, curve_wavelength, curve_phase, _custom_revision
+		curve_amplitude, curve_wavelength, curve_phase, _path_revision()
 	]
-	if _mesh_signature != signature:
+	var mesh_changed := _mesh_signature != signature
+	if mesh_changed:
 		_rebuild_curve_mesh()
 		_mesh_signature = signature
 
@@ -404,24 +444,128 @@ func _refresh_visuals() -> void:
 	var hit_start := tail + clampf(tail_fade_length, 0.0, visible_span)
 	var hit_span := head - hit_start
 	var dangerous := phase == Phase.ACTIVE and hit_span > 0.0001
-	_polygon.disabled = not dangerous
-	if dangerous and (
-		not is_equal_approx(_polygon_length, head)
-		or not is_equal_approx(_polygon_start_length, hit_start)
+	_update_collision(hit_start, head, dangerous)
+	# 圆头光球只在头 / 尾 / 淡出强度真的变了才重画；静态整条曲线不用每帧重绘。
+	if show_beam and (
+		mesh_changed
+		or not is_equal_approx(_drawn_head, head)
+		or not is_equal_approx(_drawn_tail, tail)
+		or not is_equal_approx(_drawn_strength, strength)
 	):
-		_polygon.polygon = _build_collision_polygon(hit_start, head)
-		_polygon_length = head
-		_polygon_start_length = hit_start
-	# 光束头每 tick 都在沿曲线走，画在 _draw() 里的圆头光球也要跟着重画。
-	if show_beam:
+		_drawn_head = head
+		_drawn_tail = tail
+		_drawn_strength = strength
 		queue_redraw()
 		if _join_cap_layer.visible:
 			_join_cap_layer.queue_redraw()
 
 
+## 同步判定形状：把有效弧段 [hit_start, head] 按 24px 拆成小段 CollisionPolygon2D
+## 追加。已提交的旧段不再重建，尾巴收过时只回收 / 裁剪最前面的一段；原来的
+## CollisionPolygon2D 节点保留下来覆盖末端不足 24px 的 tip，每 tick 只重算这一小段。
+## 曲线、自定义路径和头部运动学激光共用这一套，避免每帧重建整条长凹多边形。
+func _update_collision(hit_start: float, head: float, dangerous: bool) -> void:
+	if not dangerous:
+		_polygon.disabled = true
+		if not _chunks_disabled:
+			for chunk in _collision_chunks:
+				(chunk["node"] as CollisionPolygon2D).disabled = true
+			_chunks_disabled = true
+		_last_hit_start = -1.0
+		_last_head = -1.0
+		return
+	var geometry_revision := _collision_geometry_revision()
+	if _collision_path_revision != geometry_revision:
+		_reset_collision_chunks()
+		_collision_path_revision = geometry_revision
+	if not _chunks_disabled \
+		and is_equal_approx(hit_start, _last_hit_start) \
+		and is_equal_approx(head, _last_head):
+		return
+	_chunks_disabled = false
+
+	# 尾巴（或透明渐变起点）已经扫过的小段整段回收。
+	while not _collision_chunks.is_empty():
+		var first: Dictionary = _collision_chunks[0]
+		if float(first["s1"]) <= hit_start + 0.0001:
+			var dead := first["node"] as CollisionPolygon2D
+			dead.disabled = true
+			dead.queue_free()
+			_collision_chunks.pop_front()
+		else:
+			break
+	# 第一段只被尾巴切掉一部分时，只重建这一小段。
+	if not _collision_chunks.is_empty():
+		var first: Dictionary = _collision_chunks[0]
+		if float(first["s0"]) < hit_start - 0.0001:
+			var end_s := float(first["s1"])
+			var clipped := _build_collision_polygon(hit_start, end_s)
+			var node := first["node"] as CollisionPolygon2D
+			if clipped.size() >= 3:
+				node.polygon = clipped
+				first["s0"] = hit_start
+			else:
+				node.disabled = true
+				node.queue_free()
+				_collision_chunks.pop_front()
+
+	# 把已经走完一个整段的弧长提交成固定的小 CollisionPolygon2D，以后不再改它。
+	while head - _collision_committed_to >= COLLISION_CHUNK_LENGTH - 0.0001:
+		var chunk_start := maxf(_collision_committed_to, hit_start)
+		var chunk_end := _collision_committed_to + COLLISION_CHUNK_LENGTH
+		if chunk_end - chunk_start > 0.0001:
+			_append_collision_chunk(chunk_start, chunk_end)
+		_collision_committed_to = chunk_end
+
+	# tip：只覆盖末端最多 48px 的一小截（每个 tick 只重算这一个小多边形）。
+	# 它与最后两个 chunk 有重叠，但同属一个 Area2D，只是多覆盖一层，避免出现
+	# 刚好落在 chunk 边界时 _polygon 空掉 / 外部查询看到“没有判定形状”的情况。
+	var tip_start := maxf(hit_start, head - COLLISION_TIP_LENGTH)
+	if head - tip_start > 0.0001:
+		var tip_polygon := _build_collision_polygon(tip_start, head)
+		if tip_polygon.size() >= 3:
+			_polygon.polygon = tip_polygon
+			_polygon.disabled = false
+		else:
+			_polygon.disabled = true
+	else:
+		_polygon.disabled = true
+	_last_hit_start = hit_start
+	_last_head = head
+
+
+func _reset_collision_chunks() -> void:
+	for chunk in _collision_chunks:
+		var node := chunk["node"] as CollisionPolygon2D
+		if is_instance_valid(node):
+			node.queue_free()
+	_collision_chunks.clear()
+	_collision_committed_to = 0.0
+	_collision_path_revision = -1
+	_chunks_disabled = false
+	_last_hit_start = -1.0
+	_last_head = -1.0
+
+
+func _append_collision_chunk(s0: float, s1: float) -> void:
+	var polygon := _build_collision_polygon(s0, s1)
+	if polygon.size() < 3:
+		return
+	var node := CollisionPolygon2D.new()
+	node.name = "CollisionChunk"
+	node.build_mode = CollisionPolygon2D.BUILD_SOLIDS
+	node.polygon = polygon
+	add_child(node)
+	_collision_chunks.append({"node": node, "s0": s0, "s1": s1})
+
+
 func _finish() -> void:
 	if _polygon:
 		_polygon.disabled = true
+	for chunk in _collision_chunks:
+		var node := chunk["node"] as CollisionPolygon2D
+		if is_instance_valid(node):
+			node.disabled = true
 	if _curve_mesh:
 		_curve_mesh.visible = false
 	if _join_cap_layer:
@@ -444,7 +588,7 @@ func _rebuild_curve_mesh() -> void:
 	var right_points := PackedVector2Array()
 	var arcs := PackedFloat32Array()
 	var breaks := PackedInt32Array()
-	if _custom_valid:
+	if _uses_custom_path_rows():
 		var rows := _custom_band_rows(beam_length)
 		left_points = rows["left"]
 		right_points = rows["right"]
@@ -513,6 +657,7 @@ func _rebuild_curve_mesh() -> void:
 	_curve_mesh.mesh = mesh
 	# 几何一变，旧的碰撞缓存就不能再用了。
 	_polygon_length = -1.0
+	_polygon_revision = -1
 
 
 # ── 判定多边形 ──

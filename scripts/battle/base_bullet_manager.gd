@@ -10,6 +10,7 @@ const SE_LAZER_00 = preload("uid://cugl77ucc30lu")
 const TOUHOU_BULLET = preload("uid://crb6x0kcty3wy")
 const TH15_LASER = preload("res://scene/battle/bullets/th15_laser/th15_laser.tscn")
 const TH15_CURVED_LASER = preload("res://scene/battle/bullets/th15_laser/th15_curved_laser.tscn")
+const TH15_HEAD_LASER = preload("res://scene/battle/bullets/th15_laser/th15_head_laser.tscn")
 
 @export var master: BattleManager
 var bullets: Array[BaseBullet]
@@ -138,15 +139,26 @@ func spawn_touhou_bullet(kind_value: TouhouBullet.Kind, variant_value: TouhouBul
 ## 生成一发 TH15 风激光：预警 warn_time 秒 → 光束 fire_time 秒 → 淡出 fade_time 秒。
 ## origin 是发射点，angle 是光束方向（弧度，0 = 向右，PI/2 = 向下）；
 ## beam_width 既是判定宽度也是白色核心宽度；extend_speed > 0 时，光束头按该速度推进。
+## linear_velocity（世界坐标 px/s）与 angular_velocity（rad/s）是“光头移动”参数：
+## 两者任一非零时生成 Th15HeadLaser，发射点固定、光头按线速度前进并按角速度转向，
+## 扫过的轨迹成为光束；都为零时仍是原来的直线型 Th15Laser。
 ## 颜色只是外观：glow_color 是外圈彩色，白芯用 Th15Laser 的 core_color。
 func spawn_th15_laser(origin: Vector2, angle: float, beam_length: float,
 		beam_width: float = 18.0, warn_time: float = 1.0, fire_time: float = 1.6,
 		extend_speed: float = 0.0, damage: float = 2.0,
+		linear_velocity: Vector2 = Vector2.ZERO, angular_velocity: float = 0.0,
 		type: BaseBullet.Type = BaseBullet.Type.NORMAL,
-		glow_color: Color = Color(1.0, 0.16, 0.38, 1.0), glow_width: float = 18.0,
+		glow_color: Color = Color(1.0, 1.0, 1.0, 1.0), glow_width: float = 18.0,
 		tail_retract_speed: float = 0.0, tail_delay: float = 0.0,
 		tail_fade_length: float = 0.0) -> Th15Laser:
-	var laser := TH15_LASER.instantiate() as Th15Laser
+	var laser: Th15Laser
+	if linear_velocity != Vector2.ZERO or not is_zero_approx(angular_velocity):
+		var head := TH15_HEAD_LASER.instantiate() as Th15HeadLaser
+		head.linear_velocity = linear_velocity
+		head.angular_velocity = angular_velocity
+		laser = head
+	else:
+		laser = TH15_LASER.instantiate() as Th15Laser
 	laser.position = origin
 	laser.rotation = angle
 	laser.beam_length = beam_length
@@ -235,6 +247,7 @@ func spawn_th15_custom_laser(origin: Vector2, angle: float, points: PackedVector
 	add_child(laser)
 	bullets.append(laser)
 	return laser
+
 
 func spawn_bullet_packed(packed:PackedScene):
 	var bullet = packed.instantiate() as BaseBullet

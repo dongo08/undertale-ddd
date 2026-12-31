@@ -75,6 +75,7 @@ func _run_straight_ring() -> void:
 		spawn_th15_laser(
 			CENTER, angle, RAY_LENGTH,
 			RAY_WIDTH, STRAIGHT_WARN, STRAIGHT_FIRE, STRAIGHT_SPEED, 2.0,
+			Vector2.ZERO, 0.0,
 			BaseBullet.Type.NORMAL, STRAIGHT_GLOW, RAY_GLOW_WIDTH
 		)
 	await wait(STRAIGHT_WARN)

@@ -47,6 +47,7 @@
 - 东方风 `TouhouBullet`：17 种弹型（点弹、环玉、米弹、小玉、链弹、针弹、中玉、火弹、剑弹、大玉、札弹、铳弹、小星弹、大星弹、椭弹、蝶弹、光玉）× 黑白两版，每种弹型按原作数据配判定半径；第 0 章已经用它出弹
 - TH15 风 `Th15Laser`：滚动细线预警 → 白芯 + 彩色辉光 → 淡出；矩形判定贴着光束铺开，`extend_speed` 可让光束头像 TH15 的扫射激光一样推进；沿用 `HitBox` 的普通 / 蓝 / 橙 / 红规则和无敌帧
 - TH15 曲线激光 `Th15CurvedLaser`（纯狐「纯粹的疯狂」风）：光束中心线按正弦横向摆动，也可以用 `custom_path` / `set_custom_points()` 换成任意 `Curve2D` / 点列；光束头沿弯道推进；判定是逐 tick 重新铺的 `CollisionPolygon2D`，只覆盖实际点亮的那段弯道，外圈辉光仍不算判定
+- TH15 头部运动学激光 `Th15HeadLaser`：**发射点固定不动**，光头按 `linear_velocity`（世界坐标线速度向量）前进、按 `angular_velocity`（角速度）转向，扫过的轨迹成为光束与判定；`spawn_th15_laser` 传入非零线速度 / 角速度时自动使用它
 - 激光拖尾：`tail_retract_speed` + `tail_delay` 让尾端从发射点一侧沿光束追向光头，可见段变成 `[tail_length, current_length]`；直线 / 曲线都支持；`tail_fade_length` 让尾端平滑渐变为透明，**透明渐变区不算判定**，碰撞只覆盖不透明段 `[tail+fade, current_length]`
 - 灵魂子弹 `SoulBullet` + 可破坏弹 `BreakableBullet`（黄魂打掉）；护盾 `SoulShield`（绿魂反弹）
 - 蓝魂重力、绿魂盾、紫魂弦、黄魂射击、慢速效果、镜头震动、战斗框多边形变形
@@ -274,7 +275,8 @@ BaseBullet（Area2D）
 ├─ BreakableBullet        能被 SoulBullet 打掉
 │  └─ BreakableNormalBullet
 └─ Th15Laser              TH15 风“预警 → 光束”激光（直线，矩形判定）
-   └─ Th15CurvedLaser     正弦弯道版（沿曲线生长，CollisionPolygon2D 判定）
+   └─ Th15CurvedLaser     正弦 / 自定义弯道版（沿曲线生长，CollisionPolygon2D 判定）
+      └─ Th15HeadLaser    光头按线速度 / 角速度移动，逐 tick 扫出圆弧轨迹
 ```
 
 每轮弹幕写成一个 `BaseEnemyTurnManager` 子类，`start()` 里用管理器提供的快捷方法出弹：
@@ -287,7 +289,7 @@ BaseBullet（Area2D）
 | `move_soul(pos)` / `set_soul_mode(Type, fx)` / `set_soul_gravity(dir)` / `lock_soul(bool)` | 控制灵魂 |
 | `spawn_base_bullet(pos, dir, speed, lifetime)` | 生成一发基础弹 |
 | `spawn_touhou_bullet(kind, variant, pos, dir, speed, damage, type)` | 生成一发东方弹（`TouhouBullet`） |
-| `spawn_th15_laser(origin, angle, length, width, warn, fire, extend_speed, damage, type, glow_color, glow_width, tail_retract_speed=0, tail_delay=0, tail_fade_length=0)` | 生成 TH15 风激光（预警 → 光束 → 淡出），返回 `Th15Laser` |
+| `spawn_th15_laser(origin, angle, length, width, warn, fire, extend_speed, damage, linear_velocity=Vector2.ZERO, angular_velocity=0, type, glow_color, glow_width, tail_retract_speed=0, tail_delay=0, tail_fade_length=0)` | 生成 TH15 风激光（预警 → 光束 → 淡出），返回 `Th15Laser`；线速度 / 角速度都为零时是固定直线激光，任一非零时生成 `Th15HeadLaser`（固定发射点、移动光头）。线速度是世界坐标向量 px/s，角速度单位 rad/s |
 | `spawn_th15_curved_laser(origin, angle, length, amplitude, wavelength, phase, width, warn, fire, extend_speed, damage, type, glow_color, glow_width, tail_retract_speed=0, tail_delay=0, tail_fade_length=0)` | 生成会拐弯的 `Th15CurvedLaser`（「纯粹的疯狂」风） |
 | `spawn_th15_custom_laser(origin, angle, points, length, width, warn, fire, extend_speed, damage, type, glow_color, glow_width, smooth=true, tail_retract_speed=0, tail_delay=0, tail_fade_length=0)` | 用本地坐标点列定义中心线，生成 `Th15CurvedLaser` |
 | `spawn_bullet_packed(scene)` | 生成任意子弹场景 |
@@ -449,6 +451,7 @@ func start() -> void:
 - `angle` 就是光束方向：`0` 向右、`PI` 向左、`PI/2` 向下、`-PI/2` 向上；`origin` 是发射点，所以通常放在战斗框外。
 - `beam_width` 同时是**判定宽**和白芯宽；外圈辉光用 `glow_color` / `glow_width` 控制，只影响画面，不算判定。
 - `extend_speed = 0`：进入 `ACTIVE` 瞬间整条就位。设成 `180` 这类正值，光束头按像素/秒从 `origin` 推进，碰撞矩形每个 tick 跟着变长（`fire_time` 要够它走完 `beam_length`）。
+- `linear_velocity`（世界坐标向量，像素/秒，默认 `Vector2.ZERO`）与 `angular_velocity`（弧度/秒，默认 `0`，正数在屏幕坐标里顺时针）控制的是**光头（光束前端）的移动**，不是整条激光节点：发射点 `origin` 和节点 `rotation` 全程固定。两者都为零时仍是普通直线激光；任一非零时 `spawn_th15_laser` 生成 `Th15HeadLaser`（仍是 `Th15Laser` 子类），光头沿 `linear_velocity` 的方向以它的长度前进、并以 `angular_velocity` 转向，扫出圆弧 / 螺旋轨迹。`current_length` 是已扫过的弧长（`|linear_velocity| × 激活时间`，封顶 `beam_length`），只有扫描过的弧段有 `CollisionPolygon2D` 判定，还没走到的弯道、旧直线路径都安全；预警期显示按当前线速度 / 角速度预测的整条轨迹。
 - 不传颜色时默认粉红辉光 + 暖白芯；也可以传 `BaseBullet.Type.BLUE / ORANGE / RED`，判定规则直接复用 `HitBox`（持续重叠时按 Soul 自己的 1 秒无敌帧结算，不会每帧扣血）。
 - 它刻意没有 `direction` 属性，绿魂护盾只处理带 `direction` 的子弹，所以不会把光束“弹回去”。
 - 所有时间由 `Th15Laser` 自己在 `_physics_process` 里按 tick 倒计时，没有 `await`、Tween 或 RNG；颜色流动用 shader 的 `TIME`，只影响外观，回放不受影响。
@@ -456,6 +459,29 @@ func start() -> void:
 想看完整编排：`scripts/battle/levels/test/th15_laser_demo.gd`（五排交替缺口 + 三波纵向推进激光雨）。
 直接 F6 运行 `tools/Th15LaserDemo.tscn` 就能玩到（运行时临时把 `test.tres` 的第 0 轮换成这个演示，不改正式章节资源）。
 自测运行 `tools/Th15LaserTest.tscn`，它验证的不只是节点能创建，还检查预警安全、ACTIVE 命中、无敌帧、辉光不算判定、光束头推进和两次运行逐 tick 一致。
+
+让光头按线速度 / 角速度移动的写法（注意 `linear_velocity`、`angular_velocity` 在 `damage` 之后、`type` 之前）：
+
+```gdscript
+# 发射点固定在 (320,150)，光头以 100px/s 向下前进、同时以 1rad/s 顺时针转向，扫出圆弧轨迹。
+spawn_th15_laser(
+	Vector2(320, 150), PI / 2.0, 240.0, 12.0, 0.6, 2.0, 0.0,
+	2.0, Vector2(0.0, 100.0), 1.0,
+	BaseBullet.Type.NORMAL, Color(1.0, 0.16, 0.38, 1.0), 14.0
+)
+
+# 也可以直接实例化 TH15_HEAD_LASER 后设置属性：
+var laser := preload("res://scene/battle/bullets/th15_laser/th15_head_laser.tscn").instantiate() as Th15HeadLaser
+laser.position = Vector2(320, 150)          # 固定发射点
+laser.rotation = PI / 2.0                   # 仅决定节点本地坐标到世界的朝向
+laser.beam_length = 240.0
+laser.linear_velocity = Vector2(0.0, 100.0) # 世界坐标，长度 = 前进速度
+laser.angular_velocity = 1.0                # rad/s
+```
+
+转弯半径 = `linear_velocity.length() / abs(angular_velocity)`（角速度为 0 时直行）；速度太大 / 半径太小会让判定带自交，优先加大线速度或减小角速度。光头激光的 `extend_speed` 只在 `linear_velocity` 为零时作为兜底速度（仍为零则按 1px/s 兜底）。`angular_velocity` 可以在任意时刻直接赋值（WARNING / ACTIVE / FADING，甚至每 tick 改）：预警预览会立即按新值重算；激活后已扫过的轨迹不会变，后续从当前光头位置和朝向按新角速度继续画。脚本里想每 0.1 秒改一次要写 `await wait(0.1)`，否则循环会在一帧内瞬间跑完。`linear_velocity` 的长度参与 `current_length = |v| × 总激活时间`，建议生成前设好。
+
+性能上，`Th15HeadLaser` 的网格只按光头已经扫过的轨迹生成，不再提前铺整条 `beam_length`。判定优化则做在 `Th15CurvedLaser` 基类里，**正弦曲线、自定义点列 / `Curve2D`、头部运动学激光全部共用**：有效弧段按 24px 拆成多个小 `CollisionPolygon2D` 追加，每 tick 只重算末端最多 48px 的 tip 段（原来的 `CollisionPolygon2D` 节点保留作 tip，并与最后两个 chunk 重叠一点）。尾巴收过或透明渐变覆盖的旧段会回收 / 裁剪，已提交的旧段不再每帧重建；静态整条光束也不会每帧重绘端帽。这样同时生成多条长激光、伸长 / 收尾或逐 tick 改角速度时，都不会反复重建整条大网格和大凹多边形。
 
 ### 曲线激光（纯狐「纯粹的疯狂」风）
 
@@ -470,7 +496,8 @@ func start() -> void:
 - `curve_phase`：弧度。每条光线给不同的 `curve_phase`，就能像原符卡那样让每道光的起步弯向不一样；同一圈统一相位则是工整的放射花纹。
 - `s` 从 0 到 `beam_length`，`current_length` 就是光束头当前到达的 `s`；屏幕上的 `origin` 永远对应 `s=0`（相位不会把发射点挪走）。
 - 视觉：整条曲线一次性生成三角带网格，复用 `th15_laser.gdshader` 的 `ribbon_mode`；两端圆头由 `_draw()` 的光球补齐。
-- 判定：`CollisionPolygon2D` 沿 `[0, current_length]` 的曲线带 × `beam_width` 生成；光束头前面的弯道、外圈辉光、预警线都不算判定。
+- 判定：沿 `[hit_start, current_length]` 的曲线带 × `beam_width` 生成，按 24px 拆成小段追加（`CollisionPolygon2D` chunk + 末端 tip），曲线推进 / 尾巴收缩时只增删首尾小段；光束头前面的弯道、外圈辉光、预警线都不算判定。
+- 头部按运动学扫出圆弧的 `Th15HeadLaser` 继承自 `Th15CurvedLaser`，复用这里的曲线网格 / 多边形判定，只是中心线改为由 `linear_velocity` / `angular_velocity` 逐 tick 生成。
 - 计时与回放：和直线型一样只靠 `_physics_process` 的整数物理帧推进，不靠 Tween / `_process` / RNG（要随机相位就自己用 `BattleRNG` 并固定种子）。
 
 ```gdscript
@@ -580,7 +607,8 @@ spawn_th15_curved_laser(
 | `PortraitTest.tscn` | 立绘拆图、`AnimatedTexture` 每实例独立 |
 | `TouhouBulletShowcase.tscn` | 所有弹型 × 黑白的展示图 + 判定圈 |
 | `Th15LaserTest.tscn` | TH15 激光：生命周期、命中 / 无敌帧、辉光不算判定、`extend_speed` 同步矩形、拖尾收缩 / 透明渐变不算碰撞 / 提前结束、确定性 |
-| `Th15CurvedLaserTest.tscn` | 曲线激光：中心线公式、弯道判定、未扫到的远端安全、`CollisionPolygon2D` 随光头生长、自定义点列 / `Curve2D`、`tail_fade` 透明区无碰撞、整条渐变时禁用碰撞、确定性 |
+| `Th15CurvedLaserTest.tscn` | 曲线激光：中心线公式、弯道判定、未扫到的远端安全、`CollisionPolygon2D` 随光头生长、分段判定 / 自定义路径旧 chunk 命中、自定义点列 / `Curve2D`、`tail_fade` 透明区无碰撞、整条渐变时禁用碰撞、确定性 |
+| `Th15HeadLaserTest.tscn` | 头部运动学激光：发射点固定不动、预警预测圆弧、线速度 / 角速度驱动光头前进与转向、已扫过弧段判定 / 未扫到弯道和旧直线安全、预警 / 激活中任意时刻改角速度（旧轨迹不变、新轨迹按新值续画）、分段判定旧段命中 / 尾巴裁掉旧段安全、确定性 |
 | `CustomCurveShowcase.tscn` | 开发展示：平滑拱形、圆角节点硬折线、回旋三种自定义曲线（输出 `screenshots/custom_curve.png` 后退出） |
 | `LaserTailShowcase.tscn` | 开发展示：三帧对比拖尾随时间变短（输出 `screenshots/laser_tail_1..3.png` 后退出） |
 | `Th15LaserDemo.tscn` | 可玩的 TH15 风激光演示回合（不是自测；F6 直接运行） |

@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _test_custom_polyline_and_collision()
 	await _test_custom_smooth_curve()
 	await _test_tail_with_extending_curve()
+	await _test_custom_chunked_collision()
 
 	print("=== %s ===" % ("全部通过" if failures == 0 else "有 %d 处问题" % failures))
 	get_tree().quit(1 if failures > 0 else 0)
@@ -403,6 +404,35 @@ func _test_tail_with_extending_curve() -> void:
 	await _free_arena(arena)
 
 
+# ── 9. 自定义路径也走分段判定 ──
+
+func _test_custom_chunked_collision() -> void:
+	print("--- 9. 自定义路径：延长时按 24px 追加判定小段，旧段照常命中")
+	var arena := _new_arena(Vector2(80, 430))
+	var mgr: DummyCurvedManager = arena["mgr"]
+	var soul: Soul = arena["soul"]
+	var status: PlayerStatus = arena["status"]
+	var origin := Vector2(80, 200)
+	var laser: Th15CurvedLaser = mgr.spawn_th15_custom_laser(
+		origin, 0.0,
+		PackedVector2Array([Vector2.ZERO, Vector2(400.0, 0.0)]),
+		400.0, 12.0, 0.05, 2.0, 240.0, 2.0,
+		BaseBullet.Type.NORMAL, Color(1.0, 0.16, 0.38, 1.0), 14.0, false
+	)
+	var active_ok := await _wait_phase(laser, Th15Laser.Phase.ACTIVE, 40)
+	_expect(active_ok, "自定义路径推进激光进入 ACTIVE")
+	await _wait_active_ticks(laser, 40)
+	_expect(laser.current_length > 150.0 and laser._collision_chunks.size() >= 4,
+		"自定义路径 40 tick 后已有 %d 个固定判定 chunk（head=%.1f）" % [
+			laser._collision_chunks.size(), laser.current_length
+		])
+	# s=60 不在末端 48px 的 tip 里，只能靠已提交的固定 chunk 命中。
+	soul.position = origin + laser.curve_point_at(60.0)
+	var hit := await _wait_hp_at_most(status, 97, 10)
+	_expect(hit, "站在自定义路径已提交的旧 chunk（s=60）上正常扣血")
+	await _free_arena(arena)
+
+
 # ── 测试工具 ──
 
 func _new_arena(soul_position: Vector2) -> Dictionary:
@@ -430,6 +460,14 @@ func _free_arena(arena: Dictionary) -> void:
 
 func _wait_ticks(count: int) -> void:
 	for i in count:
+		await get_tree().physics_frame
+
+
+func _wait_active_ticks(laser: Th15Laser, count: int) -> void:
+	var target := laser._state_tick + count
+	for i in 1200:
+		if laser._state_tick >= target:
+			return
 		await get_tree().physics_frame
 
 

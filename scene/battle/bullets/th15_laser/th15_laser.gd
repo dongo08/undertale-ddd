@@ -143,8 +143,9 @@ func _physics_process(_delta: float) -> void:
 		Phase.ACTIVE:
 			_state_tick += 1
 			var active_seconds := float(_state_tick) / TICKS_PER_SECOND
-			if extend_speed > 0.0:
-				current_length = minf(beam_length, extend_speed * active_seconds)
+			var head_speed := _get_head_speed()
+			if head_speed > 0.0:
+				current_length = minf(beam_length, head_speed * active_seconds)
 			if tail_retract_speed > 0.0:
 				var tail_seconds := maxf(active_seconds - tail_delay, 0.0)
 				tail_length = minf(current_length, tail_retract_speed * tail_seconds)
@@ -153,8 +154,8 @@ func _physics_process(_delta: float) -> void:
 					_finish()
 					return
 			if _state_tick >= _fire_ticks:
-				if extend_speed > 0.0:
-					current_length = minf(beam_length, extend_speed * float(_fire_ticks) / TICKS_PER_SECOND)
+				if head_speed > 0.0:
+					current_length = minf(beam_length, head_speed * float(_fire_ticks) / TICKS_PER_SECOND)
 				_enter_fading()
 			else:
 				_refresh_visuals()
@@ -238,6 +239,12 @@ func _configure_timers() -> void:
 	_fade_ticks = maxi(1, roundi(fade_time * TICKS_PER_SECOND))
 
 
+## 光束头每秒沿路径前进多少像素。默认就是 extend_speed；子类可以覆盖成自己的
+## “头部线速度”来源（比如按线速度 / 角速度移动光头的 Th15HeadLaser）。
+func _get_head_speed() -> float:
+	return extend_speed
+
+
 func _enter_warning() -> void:
 	phase = Phase.WARNING
 	_state_tick = 0
@@ -250,7 +257,7 @@ func _enter_warning() -> void:
 func _enter_active() -> void:
 	phase = Phase.ACTIVE
 	_state_tick = 0
-	current_length = beam_length if extend_speed <= 0.0 else 0.0
+	current_length = beam_length if _get_head_speed() <= 0.0 else 0.0
 	tail_length = 0.0
 	_refresh_visuals()
 	queue_redraw()

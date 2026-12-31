@@ -76,11 +76,13 @@ func _spawn_stripe_row(y: float, gap_x: float) -> void:
 	spawn_th15_laser(
 		Vector2(BEAM_LEFT, y), 0.0, left_stop - BEAM_LEFT,
 		BEAM_WIDTH, STRIPE_WARN, STRIPE_FIRE, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.NORMAL, STRIPE_GLOW, GLOW_WIDTH
 	)
 	spawn_th15_laser(
 		Vector2(BEAM_RIGHT, y), PI, BEAM_RIGHT - right_stop,
 		BEAM_WIDTH, STRIPE_WARN, STRIPE_FIRE, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.NORMAL, STRIPE_GLOW, GLOW_WIDTH
 	)
 
@@ -97,6 +99,7 @@ func _run_chase_gate(from_top: bool, skip_index: int) -> void:
 		spawn_th15_laser(
 			Vector2(float(GATE_X[i]), start_y), angle, GATE_LENGTH,
 			GATE_WIDTH, GATE_WARN, GATE_FIRE, GATE_SPEED, 2.0,
+			Vector2.ZERO, 0.0,
 			BaseBullet.Type.NORMAL, color, GATE_GLOW_WIDTH
 		)
 	await wait(GATE_WARN)

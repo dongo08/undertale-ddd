@@ -24,6 +24,7 @@ func _ready() -> void:
 	# 另一条直线激光做对照：同速度收尾，前段是平直的。
 	mgr.spawn_th15_laser(
 		Vector2(55, 405), 0.0, 500.0, 10.0, 0.30, 4.0, 0.0, 2.0,
+		Vector2.ZERO, 0.0,
 		BaseBullet.Type.NORMAL, Color(0.16, 0.55, 1.0, 1.0), 13.0, 180.0, 0.35, 130.0
 	)
 	for i in _capture_times.size():
