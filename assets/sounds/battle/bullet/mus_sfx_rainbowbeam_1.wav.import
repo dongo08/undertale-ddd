@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dploktvc7tqkp"
-path="res://.godot/imported/mus_sfx_rainbowbeam_1.wav-d705e484609037909a644874ac408c04.sample"
+path="res://.godot/imported/mus_sfx_rainbowbeam_1.wav-b7cd4c962f21ca72e496c76851d0e353.sample"
 
 [deps]
 
-source_file="res://assets/sounds/battle/mus_sfx_rainbowbeam_1.wav"
-dest_files=["res://.godot/imported/mus_sfx_rainbowbeam_1.wav-d705e484609037909a644874ac408c04.sample"]
+source_file="res://assets/sounds/battle/bullet/mus_sfx_rainbowbeam_1.wav"
+dest_files=["res://.godot/imported/mus_sfx_rainbowbeam_1.wav-b7cd4c962f21ca72e496c76851d0e353.sample"]
 
 [params]
 

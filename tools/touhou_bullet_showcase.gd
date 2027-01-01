@@ -89,9 +89,8 @@ func _build() -> void:
 			bullet.variant = variants[variant_key]
 			bullet.position = center
 			bullet.speed=0
-			# TouhouNormalBullet 的位置是按 _center + 位移 算的（setup / 管理器会设 _center），
-			# 这里不走 setup，直接给它，不然每帧都会被拉回 (0,0)。
-			bullet._center = center
+			# TouhouNormalBullet 现在和 NormalBullet 一样直接累加 position；
+			# 展示用的静止弹把方向/速度清零即可。
 			bullet.direction = Vector2.ZERO
 			bullet.autofree = false
 			bullet.lifetime = 100000.0

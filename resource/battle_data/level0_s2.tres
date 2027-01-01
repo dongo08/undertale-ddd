@@ -11,6 +11,9 @@
 [ext_resource type="Script" uid="uid://b6innblij3fdk" path="res://scripts/battle/battle_data.gd" id="8_vseqg"]
 [ext_resource type="Script" uid="uid://cc8xw77grf4tq" path="res://scripts/battle/levels/level0/s2/round_2.gd" id="9_bvldb"]
 [ext_resource type="Script" uid="uid://b2jt0c0iwejio" path="res://scripts/battle/levels/level0/s2/round_3.gd" id="10_bvldb"]
+[ext_resource type="Script" uid="uid://c45wibdglv141" path="res://scripts/battle/levels/level0/s2/round_4.gd" id="11_dc2kx"]
+[ext_resource type="Script" uid="uid://crbcp8sjka8xf" path="res://scripts/battle/levels/level0/s2/round_5.gd" id="12_441hr"]
+[ext_resource type="Script" uid="uid://dn3u7db4vr2l7" path="res://scripts/battle/levels/level0/s2/round_6.gd" id="13_vseqg"]
 
 [sub_resource type="Resource" id="Resource_miks1"]
 resource_local_to_scene = true
@@ -72,9 +75,42 @@ battleframe_text = SubResource("Resource_441hr")
 normal = ExtResource("10_bvldb")
 metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
 
+[sub_resource type="Resource" id="Resource_tarmh"]
+script = ExtResource("6_tarmh")
+content = "* 你毫无目的地想知道更多。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_vseqg"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_tarmh")
+normal = ExtResource("11_dc2kx")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_cswus"]
+script = ExtResource("6_tarmh")
+content = "* 你失去了时间意识。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_bqnlp"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_cswus")
+normal = ExtResource("12_441hr")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
+[sub_resource type="Resource" id="Resource_bs666"]
+script = ExtResource("6_tarmh")
+content = "* 你不知道接下来该想什么了。"
+metadata/_custom_type_script = "uid://bk7lyrbkni0wr"
+
+[sub_resource type="Resource" id="Resource_vltom"]
+script = ExtResource("5_dc2kx")
+battleframe_text = SubResource("Resource_bs666")
+normal = ExtResource("13_vseqg")
+metadata/_custom_type_script = "uid://ciq2r0dd5e2fx"
+
 [resource]
 script = ExtResource("8_vseqg")
 player_status = SubResource("Resource_eauwi")
 enemys = Array[ExtResource("1_0lkd6")]([SubResource("Resource_miks1")])
-rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b"), SubResource("Resource_tiox4"), SubResource("Resource_l3awm"), SubResource("Resource_dc2kx")])
+rounds = Array[ExtResource("5_dc2kx")]([SubResource("Resource_jt81b"), SubResource("Resource_tiox4"), SubResource("Resource_l3awm"), SubResource("Resource_dc2kx"), SubResource("Resource_vseqg"), SubResource("Resource_bqnlp"), SubResource("Resource_vltom")])
 metadata/_custom_type_script = "uid://b6innblij3fdk"

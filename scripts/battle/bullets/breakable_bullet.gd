@@ -1,6 +1,7 @@
 extends BaseBullet
 class_name BreakableBullet
 
+signal hit()
 
 func _ready() -> void:
 	super._ready()
@@ -15,4 +16,8 @@ func _on_area_entered(area: Area2D) -> void:
 	if area is SoulBullet:
 		area.snd_hit1.play()
 		area.disable()
-		destroy()
+		hit.emit()
+		on_hit()
+
+func on_hit():
+	destroy()

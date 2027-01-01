@@ -13,24 +13,20 @@ func start():
 	end()
 
 func spawn():
-	var g=spawn_bullet_circle_packed(TOUHOU_BULLET,Vector2(320,120),count,50)
+	# 整波走批量后端（一轮 128 颗 → 一个 Wave，而不是 128 个 Area2D）
+	var g=spawn_touhou_ring_batch(TouhouBullet.Kind.SMALL_BALL,BULLET_CENTER,count,50)
 	var type=BattleRNG.randi_range(1,2)
-	for b in g:
-		b.kind=TouhouBullet.Kind.SMALL_BALL
-		b.type=type
-		b.change_material(TouhouBullet._get_big_ball_material())
-		if type==1:
-			b.modulate=Color(0.0, 1.0, 1.0, 0.784)
-		else:
-			b.modulate=Color(1.0, 0.784, 0.0, 0.78)
-		if b.direction.angle()>2.2 or b.direction.angle()<1:
-			b.disable_collision()
-		
+	g.type=type
+	g.change_material(TouhouBullet._get_big_ball_material())
+	if type==1:
+		g.modulate=Color(0.0, 1.0, 1.0, 0.784)
+	else:
+		g.modulate=Color(1.0, 0.784, 0.0, 0.78)
+	g.keep_collision_in_angle_range(1.0,2.2)
+
 	play_sound(SE_TAN_00)
-	await wait(2)
+	await wait(3)
 	var a=BattleRNG.randf_range(-0.1,0.1)
-	for b in g:
-		if is_instance_valid(b):
-			b.speed=100
-			b.angular_v=a
+	g.speed=100
+	g.angular_v=a
 	self_play_sound(SE_KIRA_00,0,-12)

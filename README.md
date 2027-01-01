@@ -276,7 +276,7 @@ BaseBullet（Area2D）
 │  └─ BreakableNormalBullet
 └─ Th15Laser              TH15 风“预警 → 光束”激光（直线，矩形判定）
    └─ Th15CurvedLaser     正弦 / 自定义弯道版（沿曲线生长，CollisionPolygon2D 判定）
-      └─ Th15HeadLaser    光头按线速度 / 角速度移动，逐 tick 扫出圆弧轨迹
+	  └─ Th15HeadLaser    光头按线速度 / 角速度移动，逐 tick 扫出圆弧轨迹
 ```
 
 每轮弹幕写成一个 `BaseEnemyTurnManager` 子类，`start()` 里用管理器提供的快捷方法出弹：

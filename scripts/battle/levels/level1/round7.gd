@@ -28,10 +28,9 @@ func generate_fan_bullet():
 		for j in range(-1,2,2):
 			for k in range(fan_count):
 				for l in range(2):
-					var a=spawn_base_bullet(pos1,Vector2.LEFT.rotated(rad),100*(l+1))
-					a.scale*=0.5
-					a=spawn_base_bullet(pos2,Vector2.RIGHT.rotated(-rad),100*(l+1))
-					a.scale*=0.5
+					# 这里是协程里生弹：旧版新弹当帧就会跑（defer_to_next_tick=false）
+					spawn_normal_bullet_batch(pos1,Vector2.LEFT.rotated(rad),100*(l+1),16,0.0,Vector2.ZERO,0.5,0.0,BaseBullet.Type.NORMAL,Color.WHITE,false)
+					spawn_normal_bullet_batch(pos2,Vector2.RIGHT.rotated(-rad),100*(l+1),16,0.0,Vector2.ZERO,0.5,0.0,BaseBullet.Type.NORMAL,Color.WHITE,false)
 				rad+=PI/fan_count*j
 				self_play_sound(SE_TAN_00,0,-6)
 				await wait(0.06)
@@ -42,11 +41,13 @@ func generate_circle_bullet():
 	for i in range(112):
 		var speed:float=200
 		for k in range(16):
-			var b=spawn_7_bullet(pos1,Vector2.RIGHT.rotated(bullet_interval*k+bullet_interval/2.5),speed,true)
-			if b.direction.angle()<0:
+			var d1=Vector2.RIGHT.rotated(bullet_interval*k+bullet_interval/2.5)
+			var b=spawn_7_bullet(pos1,d1,speed,true)
+			if d1.angle()<0:
 				b.disable_collision()
-			b=spawn_7_bullet(pos2,Vector2.RIGHT.rotated(bullet_interval*k-bullet_interval/2.5),speed,false)
-			if b.direction.angle()>PI:
+			var d2=Vector2.RIGHT.rotated(bullet_interval*k-bullet_interval/2.5)
+			b=spawn_7_bullet(pos2,d2,speed,false)
+			if d2.angle()>PI:
 				b.disable_collision()
 		play_sound(SE_TAN_00,0,-6)
 		await wait(0.12)
@@ -54,13 +55,7 @@ func generate_circle_bullet():
 	end()
 	
 func spawn_7_bullet(pos,direction,speed,to_right:bool=true,ofspeed:float=1):
-	var bullet = ROUND_7_BULLET.instantiate() as BaseBullet
-	bullet.position = pos
-	bullet.manager=self
-	bullet.direction=direction
-	bullet.speed=speed
-	bullet.to_right=to_right
-	bullet.offset_speed=ofspeed
-	add_child(bullet)
-	bullets.append(bullet)
-	return bullet
+	# 原来 instantiate ROUND_7_BULLET + 事后设参数；现在进弯弹 mover。
+	# 这里由协程调用：旧版新弹当帧就会动，所以 defer_to_next_tick=false。
+	return spawn_curved_bullet_batch(NormalBulletBatch.Motion.ROUND7_CURVE,pos,direction,speed,6.0,
+		to_right,ofspeed,1.0,0.0,BaseBullet.Type.NORMAL,Color.WHITE,true,false)

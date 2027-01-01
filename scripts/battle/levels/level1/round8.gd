@@ -53,27 +53,21 @@ func _physics_process(delta: float) -> void:
 	if state>0 and state<3:
 		if p_index%5==0:
 			for i in range(glove_amount):
-				var a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad+r_interval*i)*distance,Vector2.RIGHT.rotated(rad+r_interval*i-PI),120,4)
-				a.scale*=0.75
-				a.rotation=rad+r_interval*i+PI/2
-				a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad+r_interval*i)*distance,Vector2.RIGHT,0,3.2)
-				a.scale*=0.75
-	
-				a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad+r_interval*i)*distance,Vector2.RIGHT.rotated(rad+r_interval*i),120,4)
-				a.scale*=0.75
-				a.rotation=rad+r_interval*i-PI/2
-				a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad+r_interval*i)*distance,Vector2.RIGHT.rotated(rad+r_interval*i+PI/2),120,4)
-				a.scale*=0.75
-				a.rotation=rad+r_interval*i
+				var a_rad=rad+r_interval*i
+				var p=center+Vector2.RIGHT.rotated(a_rad)*distance
+				# 原先是 spawn_base_bullet(...) 再改 scale/rotation/type/modulate；
+				# 现在参数一次性交给 NormalBulletBatch（scale 同时缩判定半径）。
+				spawn_normal_bullet_batch(p,Vector2.RIGHT.rotated(a_rad-PI),120,4,0.0,Vector2.ZERO,0.75,a_rad+PI/2)
+				spawn_normal_bullet_batch(p,Vector2.RIGHT,0,3.2,0.0,Vector2.ZERO,0.75)
+				spawn_normal_bullet_batch(p,Vector2.RIGHT.rotated(a_rad),120,4,0.0,Vector2.ZERO,0.75,a_rad-PI/2)
+				spawn_normal_bullet_batch(p,Vector2.RIGHT.rotated(a_rad+PI/2),120,4,0.0,Vector2.ZERO,0.75,a_rad)
 				
 	if state==2:
 		if p_index%5==0:
 			for i in range(glove_amount):
-				var a=spawn_base_bullet(center+Vector2.RIGHT.rotated(rad*1.6+r_interval*i)*distance,Vector2.RIGHT.rotated(rad*1.6+r_interval*i-PI),60,4)
-				a.scale*=0.75
-				a.rotation=rad*1.6+r_interval*i+PI/2
-				a.modulate=Color.CYAN
-				a.type=BaseBullet.Type.BLUE
+				var a_rad=rad*1.6+r_interval*i
+				var p=center+Vector2.RIGHT.rotated(a_rad)*distance
+				spawn_normal_bullet_batch(p,Vector2.RIGHT.rotated(a_rad-PI),60,4,0.0,Vector2.ZERO,0.75,a_rad+PI/2,BaseBullet.Type.BLUE,Color.CYAN)
 			
 func play():
 	for i in range(40):

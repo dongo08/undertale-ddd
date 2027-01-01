@@ -2,18 +2,30 @@ extends Node2D
 class_name BaseEnemyTurnManager
 const BASE_BULLET = preload("uid://dc41q0lfey1qr")
 const EXPLODE_EFFECT = preload("uid://djpv4bs5mo5ui")
+const BUILD_UP_FX = preload("uid://bkc7u6l8bj7yu")
+const MUS_SFX_SPELLCAST = preload("uid://bo4qq5l37uru4")
 const SE_TAN_00 = preload("uid://oie1o8543ko7")
-const 弹幕嗡声 = preload("uid://xuishfumuwcu")
+const SE_BOON_00 = preload("uid://gsflmkabasp5")
+const SE_BOON_01 = preload("uid://2nlnp4htonpn")
+const SE_ENEP_02 = preload("uid://dqx5h4c18wmo8")
 const SE_TAN_02 = preload("uid://bhbpd23lvqvvc")
 const SE_KIRA_00 = preload("uid://cjbaxfyappa1v")
 const SE_LAZER_00 = preload("uid://cugl77ucc30lu")
+const SE_GUN_00 = preload("uid://brmcn57pea7yx")
+
 const TOUHOU_BULLET = preload("uid://crb6x0kcty3wy")
+const TOUHOU_BULLET_BATCH = preload("res://scripts/battle/bullets/touhou_bullet_batch.gd")
+const NORMAL_BULLET_BATCH = preload("res://scripts/battle/bullets/normal_bullet_batch.gd")
 const TH15_LASER = preload("res://scene/battle/bullets/th15_laser/th15_laser.tscn")
 const TH15_CURVED_LASER = preload("res://scene/battle/bullets/th15_laser/th15_curved_laser.tscn")
 const TH15_HEAD_LASER = preload("res://scene/battle/bullets/th15_laser/th15_head_laser.tscn")
 
 @export var master: BattleManager
 var bullets: Array[BaseBullet]
+## 本回合的东方弹幕批次（第一次用到才建，节点版子弹仍然走 bullets）
+var _touhou_batch = null
+## 本回合的 NormalBullet 批次（目前 lv1 的 round4 / round8 / round9 用）
+var _normal_batch = null
 var polygon_tween: Tween
 ## 战斗框过渡的代次号（同上：有更新的过渡时让位）
 var _polygon_trans_id: int = 0
@@ -134,6 +146,113 @@ func spawn_touhou_bullet(kind_value: TouhouBullet.Kind, variant_value: TouhouBul
 	
 	bullets.append(bullet)
 	return bullet
+
+
+## 本回合的弹幕批次场（懒创建）。批次不走 bullets 数组 / 物理服务器，
+## 生命周期跟着本 manager，queue_free 时一起释放。
+func touhou_batch()->TouhouBulletBatch:
+	if _touhou_batch == null or not is_instance_valid(_touhou_batch):
+		_touhou_batch = TOUHOU_BULLET_BATCH.new()
+		_touhou_batch.name = "TouhouBulletBatch"
+		_touhou_batch.master = master
+		add_child(_touhou_batch)
+	return _touhou_batch
+
+
+## 生成一圈批量弹（旧 spawn_bullet_circle_packed(TOUHOU_BULLET, ...) 的高速替代）。
+## 返回 Wave 句柄，可整波改 modulate / speed / angular_v / type / material；
+## 支持范围见 TouhouBulletBatch 顶部注释（BULLETS 表全部弹型，含自转/多帧，圆判）。
+func spawn_touhou_ring_batch(kind_value: TouhouBullet.Kind, center: Vector2, count: int,
+		speed_value: float = 300.0, offset_angle: float = 0.0,
+		lifetime_value: float = 16.0,
+		variant_value: TouhouBullet.Variant = TouhouBullet.Variant.WHITE)->TouhouBulletBatch.Wave:
+	return touhou_batch().spawn_ring(kind_value, center, count, speed_value,
+		offset_angle, lifetime_value, variant_value)
+
+
+## 生成单颗 Touhou 弹（批量，不建节点）。参数顺序和节点版 spawn_touhou_bullet 一致，末尾多 lifetime。
+## 返回 TouhouBulletBatch.BulletRef，可用 normal 那套实时参数：
+##   b.linear_velocity / b.angular_velocity / b.acceleration / b.position / b.lifetime ...
+## 每 tick 顺序：线速度按 angular_velocity 转 → += acceleration*delta → position += linear_velocity*delta。
+func spawn_touhou_bullet_batch(kind_value: TouhouBullet.Kind,
+		pos: Vector2 = Vector2.ZERO, direction_value: Vector2 = Vector2.DOWN,
+		speed_value: float = 300.0, damage_value: float = 2.0,
+		type_value: TouhouBullet.Type = TouhouBullet.Type.NORMAL,
+		variant_value: TouhouBullet.Variant = TouhouBullet.Variant.WHITE,
+		lifetime_value: float = 16.0) -> TouhouBulletBatch.BulletRef:
+	return touhou_batch().spawn_bullet(kind_value, pos, direction_value, speed_value,
+		lifetime_value, variant_value, type_value, damage_value)
+
+
+## NormalBullet 的批次场（懒创建）。已接 lv1 的 round2 / 4 / 7 / 8 / 9：
+## 支持直弹 + 弯弹 mover、线速度/角速度/加速度、逐颗 scale/rotation/type/modulate、
+## hit_destory=true、autofree=false；外观/半径/默认伤害取自 level1 的 normal_bullet.tscn。
+## 生成后可用返回的 BulletRef 句柄继续改逐颗参数。
+func normal_bullet_batch():
+	if _normal_batch == null or not is_instance_valid(_normal_batch):
+		_normal_batch = NORMAL_BULLET_BATCH.new()
+		_normal_batch.name = "NormalBulletBatch"
+		_normal_batch.master = master
+		add_child(_normal_batch)
+	return _normal_batch
+
+
+## 追加一颗批次直弹：pos + direction*speed 起步；lifetime 照旧默认 16s。
+## 旧脚本里 spawn_base_bullet(...) 后设 direction/speed/lifetime/scale/rotation/type/modulate
+## 的写法，改成把这些参数一次性传进来。
+## defer_to_next_tick 是出生当帧要不要跳过移动/命中：
+##   在 manager._physics_process 里生弹（round4/8）默认 true —— 旧版新 add_child 的弹下一 tick 才跑；
+##   在 physics_frame 信号恢复的协程里生弹（round9 的 generate_circle_bullet）要传 false。
+func spawn_normal_bullet_batch(pos: Vector2, direction: Vector2, speed: float = 300.0,
+		lifetime: float = 16.0, angular_velocity: float = 0.0,
+		acceleration: Vector2 = Vector2.ZERO, scale: float = 1.0,
+		rotation: float = 0.0, type: BaseBullet.Type = BaseBullet.Type.NORMAL,
+		modulate: Color = Color.WHITE, defer_to_next_tick: bool = true,
+		hit_destory: bool = false, autofree: bool = true):
+	var ref = normal_bullet_batch().spawn_bullet(pos, direction * speed, lifetime,
+		-1.0, angular_velocity, acceleration, scale, rotation, type, modulate, defer_to_next_tick)
+	ref.hit_destory = hit_destory
+	ref.autofree = autofree
+	return ref
+
+
+## 弯弹批次入口（兼容 round2 的 ROUND_2_BULLET / round7 的 ROUND_7_BULLET）。
+## motion_kind 用 NormalBulletBatch.Motion.ROUND3_CURVE / ROUND7_CURVE；
+## 公式和脚本、位置/转向/寿命/命中规则都逐 tick 对齐旧版节点弹。
+func spawn_curved_bullet_batch(motion_kind: int, pos: Vector2, direction: Vector2,
+		speed: float, lifetime: float, to_right: bool = true, offset_speed: float = 1.0,
+		scale: float = 1.0, rotation: float = 0.0,
+		type: BaseBullet.Type = BaseBullet.Type.NORMAL,
+		modulate: Color = Color.WHITE, collidable: bool = true,
+		defer_to_next_tick: bool = true, hit_destory: bool = false, autofree: bool = true):
+	return normal_bullet_batch().spawn_curved_bullet(motion_kind, pos, direction, speed,
+		lifetime, to_right, offset_speed, scale, rotation, type, modulate, collidable,
+		defer_to_next_tick, hit_destory, autofree)
+
+
+## 清空本回合两个批次后端里的所有弹幕（不碰 bullets 数组里的节点版子弹/激光）。
+## 没有创建过的批次不会懒创建。返回清掉的活着弹数。
+## play_anim=true：Touhou 弹先播正常的消失动画（大玉缩没/其它放大淡出，自动关判定），
+## 等播完才移除；NormalBullet 节点本来就没有 destroy_animate，仍立即移除。
+func clear_batched_bullets(play_anim: bool = false) -> int:
+	var removed := 0
+	if _normal_batch != null and is_instance_valid(_normal_batch):
+		removed += _normal_batch.clear(play_anim)
+	if _touhou_batch != null and is_instance_valid(_touhou_batch):
+		removed += _touhou_batch.clear(play_anim)
+	return removed
+
+
+## soul bomb 清弹：删除两个批次里“判定圆与清除圆有重叠”的弹（世界坐标圆心 / 半径）。
+## 兼容 Normal（含 scale）和 Touhou（含 hitbox_offset）。不碰节点版子弹；返回清掉数。
+## play_anim=true 时 Touhou 弹进入消失动画而不是瞬间消失（Normal 没有可播的动画）。
+func erase_batched_bullets_in_circle(center: Vector2, radius: float, play_anim: bool = false) -> int:
+	var removed := 0
+	if _normal_batch != null and is_instance_valid(_normal_batch):
+		removed += _normal_batch.erase_circle(center, radius, play_anim)
+	if _touhou_batch != null and is_instance_valid(_touhou_batch):
+		removed += _touhou_batch.erase_circle(center, radius, play_anim)
+	return removed
 
 
 ## 生成一发 TH15 风激光：预警 warn_time 秒 → 光束 fire_time 秒 → 淡出 fade_time 秒。
@@ -382,7 +501,7 @@ func set_battleframe_polygon_trans(
 		await get_tree().physics_frame
 	set_battleframe_polygon(polygon)
 
-func play_sound(stream: AudioStream, from_offset: float = 0, volume_db: float = 0, pitch_scale: float = 1.0):
+func play_sound(stream: AudioStream, from_offset: float = 0, volume_db: float = -6, pitch_scale: float = 1.0):
 	master.play_bullet_sound(stream,from_offset,volume_db,pitch_scale)
 
 func self_play_sound(stream: AudioStream, from_offset: float = 0, volume_db: float = 0, pitch_scale: float = 1.0):
@@ -393,6 +512,12 @@ func self_play_sound(stream: AudioStream, from_offset: float = 0, volume_db: flo
 
 func create_explode_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE):
 	var ex=EXPLODE_EFFECT.instantiate() as Node2D
+	ex.scale=explode_scale
+	ex.position=pos
+	add_child(ex)
+	
+func create_build_up_fx(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE):
+	var ex=BUILD_UP_FX.instantiate() as Node2D
 	ex.scale=explode_scale
 	ex.position=pos
 	add_child(ex)
@@ -408,6 +533,12 @@ func get_visible_rect()->Rect2:
 func shake_camera(strength: float = 6.0, seconds: float = 0.4)->void:
 	if master:
 		master.shake_camera(strength,seconds)
+
+func change_expression(expression:String="NORMAL",index:int=0):
+	if master.enemy_illustrations.size()>index:
+		if master.enemy_illustrations[index].has_expression(expression):
+			master.enemy_illustrations[index].change_expression(expression)
+	
 
 func enter_purple_soul(center: Vector2, angle_deg: float, offsets: Array[float],min_along: float, max_along: float, start_lane: int = -1) -> Node2D:
 	if master:

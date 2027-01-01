@@ -46,6 +46,7 @@ func _physics_process(delta: float) -> void:
 	p_index+=1
 	if state==1:
 		for i in range(group_count/4):
-			spawn_base_bullet(pos1,Vector2.ONE.rotated( rad1 + i*TAU/group_count*4 + TAU/ group_count*p_index),300,4)
-			spawn_base_bullet(pos2,Vector2.ONE.rotated( rad2 + i*TAU/group_count*4 + TAU/ group_count*p_index),300,4)
+			# 改成批次弹：每 tick 追加 8 颗，不再 instantiate 8 个 Area2D
+			spawn_normal_bullet_batch(pos1,Vector2.ONE.rotated( rad1 + i*TAU/group_count*4 + TAU/ group_count*p_index),300,4)
+			spawn_normal_bullet_batch(pos2,Vector2.ONE.rotated( rad2 + i*TAU/group_count*4 + TAU/ group_count*p_index),300,4)
 			self_play_sound(SE_TAN_00,0,-6)

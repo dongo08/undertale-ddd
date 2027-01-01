@@ -340,6 +340,7 @@ texture = ExtResource("2_0wo8r")
 lifetime = 0.5
 one_shot = true
 fixed_fps = 60
+local_coords = true
 process_material = SubResource("ParticleProcessMaterial_odonl")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=84535291]

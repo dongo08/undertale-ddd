@@ -69,6 +69,7 @@ enum Kind {
 	OVAL,         # 椭弹
 	BUTTERFLY,    # 蝶弹
 	LIGHT_ORB,    # 光玉
+	SQUAMA,       # 鳞弹
 }
 
 ## 黑白两版：黑 = 深色描边的版本，白 = 全白剪影的版本。
@@ -126,6 +127,7 @@ const BULLETS := {
 	Kind.OVAL: {"sheet": 2, "y": 128, "cell": 32, "radius": 4.5},
 	Kind.BUTTERFLY: {"sheet": 2, "y": 64, "cell": 32, "radius": 4.5},
 	Kind.LIGHT_ORB: {"sheet": 1, "y": 208, "cell": 32, "radius": 14.0},
+	Kind.SQUAMA: {"sheet": 1, "y": 16, "cell": 16, "radius": 2.0},
 }
 
 const KIND_NAMES := {
@@ -146,6 +148,7 @@ const KIND_NAMES := {
 	Kind.OVAL: "椭弹",
 	Kind.BUTTERFLY: "蝶弹",
 	Kind.LIGHT_ORB: "光玉",
+	Kind.SQUAMA: "鳞弹",
 }
 
 
@@ -315,7 +318,7 @@ func change_material(material: Material = null) -> void:
 	if material != null:
 		_sprite.material = material
 	else:
-		_sprite.material = _material_for(BULLETS.get(kind, BULLETS[Kind.SMALL_BALL]))
+		_sprite.material = material_for(kind, variant)
 
 
 # ── 贴图 / 判定 ──
@@ -341,7 +344,7 @@ func _refresh() -> void:
 	_frame_time = 0.0
 
 	_apply_frame()
-	_sprite.material = _material_override if _material_override != null else _material_for(info)
+	_sprite.material = _material_override if _material_override != null else material_for(kind, variant)
 
 	_collision.shape = _circle(float(info["radius"]))
 	_collision.position = hitbox_offset + kind_hitbox_offset(kind)
@@ -397,11 +400,13 @@ static func _circle(radius: float) -> CircleShape2D:
 
 ## 按弹型配置选材质：大玉 = 加法去色，只有彩色素材的弹型（火弹）= 黑版去色 / 白版压成
 ## 白色剪影，其余 = 普通（只做 alpha 补偿）。
-func _material_for(info: Dictionary) -> ShaderMaterial:
+## 节点版和批量版共用这一份选择（批量版不用再抄一遍“哪些弹型用加法材质”）。
+static func material_for(kind_value: Kind, variant_value: Variant) -> ShaderMaterial:
+	var info: Dictionary = BULLETS.get(kind_value, BULLETS[Kind.SMALL_BALL])
 	if info.get("shader", false):
 		return _get_big_ball_material()
 	if info.get("gray", false):
-		return _get_silhouette_material() if variant == Variant.WHITE else _get_gray_material()
+		return _get_silhouette_material() if variant_value == Variant.WHITE else _get_gray_material()
 	return _get_srgb_material()
 
 

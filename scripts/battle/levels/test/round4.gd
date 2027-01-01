@@ -10,16 +10,9 @@ func start():
 	
 	for i in range(3000):
 		var dir=Vector2.DOWN
-		spawn_base_bullet(emit_pos,dir.rotated(BattleRNG.randf()))
+		spawn_normal_bullet_batch(emit_pos,dir.rotated(BattleRNG.randf()),50)
 	print(Time.get_ticks_msec()-time)
 	
-	await BattleClock.wait_seconds(1)
-	
-	time=Time.get_ticks_msec()
-	for i in range(6000):
-		var dir=Vector2.DOWN
-		spawn_base_bullet(emit_pos,dir.rotated(BattleRNG.randf()))
-	print(Time.get_ticks_msec()-time)
 	
 	await BattleClock.wait_seconds(3)
 	end()

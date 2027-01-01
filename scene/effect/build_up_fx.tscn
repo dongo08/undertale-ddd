@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bkc7u6l8bj7yu"]
 
 [ext_resource type="Texture2D" uid="uid://cfm3baet21a83" path="res://assets/sprites/UI/battle_screen/bullet/ball512.png" id="1_a86m6"]
+[ext_resource type="Script" uid="uid://c12k82354dmau" path="res://scene/effect/build_up_fx.gd" id="1_f01jw"]
 
 [sub_resource type="Curve" id="Curve_ogr1d"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.495671, 1), 0.0, 0.0, 0, 0, Vector2(0.6017316, 0.55026454), -0.09777778, -0.09777778, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -19,7 +20,7 @@ curve = SubResource("Curve_f01jw")
 
 [sub_resource type="Curve" id="Curve_dsll4"]
 _limits = [-2.0, 2.0, 0.0, 1.0]
-_data = [Vector2(0, 2), 0.0, 0.0, 0, 0, Vector2(1, 0.022471905), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 2), 0.0, -1.9715173, 0, 0, Vector2(1, -0.15342474), -1.9567286, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_mkvl2"]
@@ -45,8 +46,8 @@ particle_flag_disable_z = true
 emission_shape = 6
 emission_ring_axis = Vector3(0, 0, 1)
 emission_ring_height = 0.0
-emission_ring_radius = 180.0
-emission_ring_inner_radius = 100.0
+emission_ring_radius = 150.0
+emission_ring_inner_radius = 70.0
 emission_ring_cone_angle = 90.0
 angular_velocity_min = 287.99997
 angular_velocity_max = 287.99997
@@ -58,15 +59,15 @@ radial_velocity_min = -140.00002
 radial_velocity_max = -140.00002
 radial_velocity_curve = SubResource("CurveTexture_cyitb")
 gravity = Vector3(0, 0, 0)
-scale_min = 0.14999999
-scale_max = 0.22
+scale_min = 0.099999994
+scale_max = 0.14999999
 scale_curve = SubResource("CurveTexture_arba8")
 alpha_curve = SubResource("CurveTexture_kwmae")
 
 [node name="BuildUpFX" type="Node2D" unique_id=368919934]
+script = ExtResource("1_f01jw")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1327237283]
-position = Vector2(334, 182)
 emitting = false
 amount = 16
 texture = ExtResource("1_a86m6")
@@ -75,3 +76,5 @@ one_shot = true
 explosiveness = 0.7
 fixed_fps = 60
 process_material = SubResource("ParticleProcessMaterial_u0ya7")
+
+[connection signal="finished" from="GPUParticles2D" to="." method="_on_gpu_particles_2d_finished"]

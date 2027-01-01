@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dcibox7e4ar5h"]
+
+[ext_resource type="Script" uid="uid://do4o7wke2ckys" path="res://scene/battle/levels/level0/bullet/bagua.gd" id="1_kj15q"]
+[ext_resource type="Texture2D" uid="uid://btjjkg3c4rmpw" path="res://assets/sprites/levels/level0/spr_shimo/spr_shimo_0.png" id="2_mhl6j"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tiox4"]
+radius = 28.0
+
+[node name="BreakableNormalBullet" type="Area2D" unique_id=1332774409]
+position = Vector2(207, 181)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_kj15q")
+damage = 0.0
+lifetime = 999999.0
+autofree = false
+bomb_destory = false
+metadata/_custom_type_script = "uid://cjpwbcjhdhxta"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2085515889]
+position = Vector2(1, -1)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_mhl6j")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1721431775]
+shape = SubResource("CircleShape2D_tiox4")

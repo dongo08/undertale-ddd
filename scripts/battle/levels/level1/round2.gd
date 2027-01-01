@@ -23,14 +23,12 @@ func _physics_process(delta: float) -> void:
 		process+=1
 		rad+=delta*-3.72
 		if process%3==0:
-			var bullet=spawn_base_bullet(pos+Vector2.RIGHT.rotated(rad)*distance,Vector2.RIGHT.rotated(rad+PI/2),100,5)
-			bullet.scale*=0.5
-			var bullet2=spawn_base_bullet(pos+Vector2.RIGHT.rotated(rad)*distance,Vector2.RIGHT.rotated(rad),100,5)
-			bullet2.scale*=0.5
-			var bullet3=spawn_base_bullet(pos+Vector2.RIGHT.rotated(rad-PI)*distance,Vector2.RIGHT.rotated(rad-PI+PI/2),100,5)
-			bullet3.scale*=0.5
-			var bullet4=spawn_base_bullet(pos+Vector2.RIGHT.rotated(rad-PI)*distance,Vector2.RIGHT.rotated(rad-PI),100,5)
-			bullet4.scale*=0.5
+			var p1=pos+Vector2.RIGHT.rotated(rad)*distance
+			var p2=pos+Vector2.RIGHT.rotated(rad-PI)*distance
+			spawn_normal_bullet_batch(p1,Vector2.RIGHT.rotated(rad+PI/2),100,5,0.0,Vector2.ZERO,0.5)
+			spawn_normal_bullet_batch(p1,Vector2.RIGHT.rotated(rad),100,5,0.0,Vector2.ZERO,0.5)
+			spawn_normal_bullet_batch(p2,Vector2.RIGHT.rotated(rad-PI+PI/2),100,5,0.0,Vector2.ZERO,0.5)
+			spawn_normal_bullet_batch(p2,Vector2.RIGHT.rotated(rad-PI),100,5,0.0,Vector2.ZERO,0.5)
 			self_play_sound(SE_TAN_00,0,-6)
 func generate_circle_bullet():
 	
@@ -57,15 +55,8 @@ func generate_circle_bullet():
 	end()
 	
 func spawn_2_bullet(pos,direction,speed,to_right:bool=true,ofspeed:float=1):
-	var bullet = ROUND_2_BULLET.instantiate() as BaseBullet
-	bullet.position = pos
-	bullet.manager=self
-	bullet.direction=direction
-	if bullet.direction.y<0:
-		bullet.disable_collision()
-	bullet.speed=speed
-	bullet.to_right=to_right
-	bullet.offset_speed=ofspeed
-	add_child(bullet)
-	bullets.append(bullet)
-	return bullet
+	# 原来 instantiate ROUND_2_BULLET（round3_bullet.gd）+ 事后设参数；
+	# 现在把同样的轨迹/初始参数一次性交给弯弹 mover。生成处是协程，当帧就会动。
+	# 旧版 direction.y<0 的那些弹关判定，这里等价成 collidable=direction.y>=0。
+	return spawn_curved_bullet_batch(NormalBulletBatch.Motion.ROUND3_CURVE,pos,direction,speed,3.0,
+		to_right,ofspeed,1.0,0.0,BaseBullet.Type.NORMAL,Color.WHITE,direction.y>=0.0,false)

@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://5w6rgm6aiov8"]
+
+[ext_resource type="Script" uid="uid://jmgm34so5o8n" path="res://scripts/battle/bullets/normal_bullet.gd" id="1_2klqv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_40jlv"]
+size = Vector2(60, 1)
+
+[sub_resource type="Gradient" id="Gradient_0cam5"]
+offsets = PackedFloat32Array(0, 0.3, 0.69928056, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1.353256, 1.353256, 1.353256, 1, 1.353256, 1.353256, 1.353256, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6evwu"]
+gradient = SubResource("Gradient_0cam5")
+height = 2
+use_hdr = true
+fill_from = Vector2(0, 1)
+
+[node name="BaseBullet" type="Area2D" unique_id=292778933]
+position = Vector2(316, 110)
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_2klqv")
+lifetime = 999.0
+metadata/_custom_type_script = "uid://jmgm34so5o8n"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1577154777]
+shape = SubResource("RectangleShape2D_40jlv")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1844573501]
+texture = SubResource("GradientTexture2D_6evwu")

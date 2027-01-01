@@ -27,8 +27,8 @@ func _physics_process(delta: float) -> void:
 		
 func disable():
 	avaliable=true
-	monitorable=false
-	monitoring=false
+	set_deferred("monitorable",false)
+	set_deferred("monitoring",false)
 
 func in_visual(pos:Vector2):
 	return Rect2(pos,sprite.get_rect().size).intersects(get_tree().root.get_visible_rect())

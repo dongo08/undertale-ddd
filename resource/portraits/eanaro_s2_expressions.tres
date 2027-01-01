@@ -23,6 +23,6 @@ resource_name = "eanaro_expressions"
 script = ExtResource("3_tspua")
 expressions = Dictionary[String, Texture2D]({
 "ATTACK": ExtResource("4_l718f"),
-"BUILD_UP": ExtResource("5_l70vc"),
+"ATTACK2": ExtResource("5_l70vc"),
 "NORMAL": SubResource("AnimatedTexture_tndo3")
 })

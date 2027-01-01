@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://big44shao34sn" path="res://scene/battle/bullets/touhou_bullet/touhou_normal_bullet.gd" id="1_wfdlf"]
 [ext_resource type="Shader" uid="uid://ctb4roum7shd8" path="res://shader/srgb_alpha.gdshader" id="2_wfdlf"]
-[ext_resource type="Texture2D" uid="uid://bvr11s2jmtgw6" path="res://assets/sprites/UI/battle_screen/bullet/bullet3.png" id="3_wfdlf"]
+[ext_resource type="Texture2D" uid="uid://by6y78m0sgimf" path="res://assets/sprites/UI/battle_screen/bullet/bullet1.png" id="3_6dd6y"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i3r7u"]
 shader = ExtResource("2_wfdlf")
@@ -12,8 +12,8 @@ shader_parameter/target_color = Color(1, 1, 1, 1)
 shader_parameter/color_amount = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2rfqp"]
-atlas = ExtResource("3_wfdlf")
-region = Rect2(0, 128, 32, 32)
+atlas = ExtResource("3_6dd6y")
+region = Rect2(240, 16, 16, 16)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
 radius = 3.0

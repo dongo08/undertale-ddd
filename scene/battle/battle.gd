@@ -11,6 +11,8 @@ const SPR_SPAREBT_1 = preload("uid://jcu2kptuk5l2")
 const EXPLODE_EFFECT = preload("uid://djpv4bs5mo5ui")
 const BLOOD_EFFECT = preload("uid://bqrgv5a3m6dys")
 const DEAD_EFFECT = preload("uid://dfroi6v588n3k")
+const BUILD_UP_FX = preload("uid://bkc7u6l8bj7yu")
+
 const GAME_OVER = preload("uid://b8rgd3l78wg6x")
 const PURPLE_LANE_FIELD = preload("res://scripts/battle/purple_lane_field.gd")
 
@@ -723,6 +725,16 @@ func play_bullet_sound(stream: AudioStream, from_offset: float = 0, volume_db: f
 
 func create_explode_effect(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE,color:Color=Color.WHITE,layer:CanvasLayer=overlay):
 	var ex=EXPLODE_EFFECT.instantiate() as Node2D
+	ex.scale=explode_scale
+	ex.position=pos
+	ex.modulate=color
+	if layer:
+		layer.add_child(ex)
+	else:
+		add_child(ex)
+
+func create_build_up_fx(pos:Vector2 ,explode_scale:Vector2=Vector2.ONE,color:Color=Color.WHITE,layer:CanvasLayer=overlay):
+	var ex=BUILD_UP_FX.instantiate() as Node2D
 	ex.scale=explode_scale
 	ex.position=pos
 	ex.modulate=color
